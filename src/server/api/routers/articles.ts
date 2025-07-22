@@ -1,27 +1,23 @@
+import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
+import slugify from "slugify";
+import { ulid } from "ulid";
 import { z } from "zod/v4";
 
 import { articles } from "@/server/db/schema";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 
-const articleBaseSchema = z.object({
+const articleBaseInputSchema = z.object({
   title: z.string().min(1),
-  slug: z.string().min(1),
   summary: z.string().optional(),
   contentJson: z.string().min(1),
-  coverImageUrl: z.url().optional(),
+  coverImageUrl: z.string().url().optional(),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   type: z.string().default("article"),
 });
 
-const createArticleSchema = articleBaseSchema.extend({
-  id: z.string(),
-});
-
-const updateArticleSchema = articleBaseSchema.partial().extend({
-  id: z.string(),
-});
-
+// TODO:
+// add auth + role checks validation
 export const articlesRouter = createTRPCRouter({
   getAll: publicProcedure.query(async ({ ctx }) => {
     return ctx.db.select().from(articles).all();
@@ -34,29 +30,71 @@ export const articlesRouter = createTRPCRouter({
         .select()
         .from(articles)
         .where(eq(articles.slug, input.slug))
-        .limit(1);
-      return result[0] ?? null;
+        .limit(1)
+        .then((res) => res[0]);
+
+      if (!result) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Article not found",
+        });
+      }
+
+      return result;
     }),
 
   create: publicProcedure
-    .input(createArticleSchema)
+    .input(articleBaseInputSchema)
     .mutation(async ({ input, ctx }) => {
-      await ctx.db.insert(articles).values(input);
-      return { success: true };
+      const id = ulid();
+      const baseSlug = slugify(input.title, { lower: true, strict: true });
+      const slug = `${baseSlug}-${id.slice(-12).toLowerCase()}`;
+
+      await ctx.db.insert(articles).values({
+        id,
+        slug,
+        ...input,
+      });
+
+      return { success: true, slug };
     }),
 
   update: publicProcedure
-    .input(updateArticleSchema)
+    .input(articleBaseInputSchema.partial().extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const { id, ...data } = input;
-      await ctx.db.update(articles).set(data).where(eq(articles.id, id));
+
+      const result = await ctx.db
+        .update(articles)
+        .set(data)
+        .where(eq(articles.id, id))
+        .returning();
+
+      if (result.length === 0) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Article not found",
+        });
+      }
+
       return { success: true };
     }),
 
   delete: publicProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      await ctx.db.delete(articles).where(eq(articles.id, input.id));
+      const result = await ctx.db
+        .delete(articles)
+        .where(eq(articles.id, input.id))
+        .returning();
+
+      if (result.length === 0) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Article not found",
+        });
+      }
+
       return { success: true };
     }),
 });
