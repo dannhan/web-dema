@@ -1,12 +1,7 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { drizzle } from "drizzle-orm/d1";
-
-import * as schema from "@/server/db/schema";
+import { caller } from "@/trpc/server";
 
 export default async function Page() {
-  const { env } = getCloudflareContext();
-  const db = drizzle(env.DB, { schema });
-  const data = await db.select().from(schema.articles);
+  const data = await caller.articlesRouter.getAll();
 
   return <pre>{JSON.stringify(data, null, 2)}</pre>;
 }
