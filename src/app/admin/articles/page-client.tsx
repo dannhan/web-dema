@@ -3,6 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 import { useTRPC } from "@/trpc/client";
 import { Button } from "@/components/ui/button";
@@ -73,12 +74,8 @@ export default function AdminArticlesPageClient() {
       cell: ({ row }) => {
         const article = row.original;
         return (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => console.log("Edit", article.id)}
-          >
-            Edit
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`articles/${article.slug}/edit`}>Edit</Link>
           </Button>
         );
       },

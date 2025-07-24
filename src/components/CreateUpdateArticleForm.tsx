@@ -7,6 +7,8 @@ import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
+import { Article } from "@/server/db/schema";
+
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,13 +39,16 @@ const formSchema = z.object({
 type ArticleFormValues = z.infer<typeof formSchema>;
 
 interface CreateUpdateArticleFormProps {
-  initialData?: ArticleFormValues;
+  initialData?: Article;
   onSubmitSuccess?: () => void;
 }
 
 // NOTE:
 // might pass id or useParams for getting the initialData id, or might not even
 // pass the initialData at all by using query directly here
+// TODO:
+// refactor create/update logic, current implementation just look ugly
+// use drizzle-zod package for generating the form schema
 export default function CreateUpdateArticleForm({
   initialData,
   onSubmitSuccess,
@@ -53,25 +58,22 @@ export default function CreateUpdateArticleForm({
 
   const form = useForm<ArticleFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: initialData || {
-      title: "",
-      contentJson: "",
-      coverImageUrl: "",
-      status: "draft",
+    defaultValues: {
+      title: initialData?.title || "",
+      contentJson: initialData?.contentJson || "",
+      coverImageUrl: initialData?.coverImageUrl || "",
+      status: initialData?.status || "draft",
     },
   });
 
-  // TODO: refactor create/update logic
   const createMutation = useMutation(trpc.articles.create.mutationOptions());
   const updateMutation = useMutation(trpc.articles.update.mutationOptions());
 
   const onSubmit = async (values: ArticleFormValues) => {
     try {
       if (initialData) {
-        // TODO: update this form to also handle update
-        return;
+        await updateMutation.mutateAsync({ ...values, id: initialData.id });
       } else {
-        // Create new article
         await createMutation.mutateAsync(values);
       }
 
