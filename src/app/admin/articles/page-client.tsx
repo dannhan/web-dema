@@ -1,59 +1,91 @@
 "use client";
 
-import Link from "next/link";
-
+import type { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 
 import { useTRPC } from "@/trpc/client";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import DataTable from "@/components/DataTable";
+import DataTableColumnHeader from "@/components/DataTable/DataTableColumnHeader";
 
+//  TODO:
+// - Add a Skeleton or Spinner While Loading
+// - Suggest Adding Pagination, Search, Filter Next
 export default function AdminArticlesPageClient() {
   const trpc = useTRPC();
-  const {
-    data: articles,
-    isLoading,
-    error,
-  } = useQuery(trpc.articlesRouter.getAll.queryOptions());
-
-  if (isLoading)
-    return <p className="p-4 text-muted-foreground">Loading articles...</p>;
-  if (error)
-    return <p className="p-4 text-destructive">Error: {error.message}</p>;
-
-  return (
-    <div className="border rounded-md">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Title</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {articles?.map((article) => (
-            <TableRow key={article.id}>
-              <TableCell>{article.title}</TableCell>
-              <TableCell>{article.status}</TableCell>
-              <TableCell>{article.type}</TableCell>
-              <TableCell className="text-right">
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href={`/admin/articles/${article.id}/edit`}>Edit</Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+  const { data: articles, isSuccess } = useQuery(
+    trpc.articlesRouter.getAll.queryOptions(),
   );
+
+  const columns: ColumnDef<NonNullable<typeof articles>[number]>[] = [
+    {
+      id: "no",
+      accessorKey: "position",
+      enableSorting: false,
+      enableHiding: false,
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="No." />
+      ),
+      cell: ({ row }) => (
+        <Badge
+          variant="outline"
+          className="truncate bg-muted/40 text-center font-medium"
+        >
+          {row.index + 1}
+        </Badge>
+      ),
+      meta: {
+        headerClassName:
+          "flex h-[50px] w-full max-w-[50px] items-center justify-center",
+        cellClassName: "w-10 p-2.5 text-center",
+      },
+    },
+    {
+      accessorKey: "title",
+      header: "Title",
+    },
+    {
+      accessorKey: "type",
+      header: "Type",
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => {
+        const status = row.getValue("status") as string;
+        return <span className="capitalize">{status}</span>;
+      },
+    },
+    {
+      accessorKey: "createdAt",
+      header: "Created",
+      cell: ({ row }) => {
+        const date = row.getValue("createdAt") as string;
+        return format(new Date(date), "PPP");
+      },
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      meta: { cellClassName: "w-10 py-0 text-center" },
+      cell: ({ row }) => {
+        const article = row.original;
+        return (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => console.log("Edit", article.id)}
+          >
+            Edit
+          </Button>
+        );
+      },
+    },
+  ];
+
+  if (!isSuccess) return;
+
+  return <DataTable data={articles} columns={columns} />;
 }
