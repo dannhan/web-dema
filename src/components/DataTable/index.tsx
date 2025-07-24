@@ -52,7 +52,7 @@ export default function DataTable<TData, TValue>({
                       ? null
                       : flexRender(
                           header.column.columnDef.header,
-                          header.getContext(),
+                          header.getContext()
                         )}
                   </TableHead>
                 );
@@ -72,7 +72,7 @@ export default function DataTable<TData, TValue>({
                     key={cell.id}
                     className={cn(
                       "h-[50px]",
-                      cell.column.columnDef.meta?.cellClassName,
+                      cell.column.columnDef.meta?.cellClassName
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
