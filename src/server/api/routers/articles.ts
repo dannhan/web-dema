@@ -11,7 +11,7 @@ const articleBaseInputSchema = z.object({
   title: z.string().min(1),
   summary: z.string().optional(),
   contentJson: z.string().min(1),
-  coverImageUrl: z.string().url().optional(),
+  coverImageUrl: z.url("Invalid URL").optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   type: z.string().default("article"),
 });
