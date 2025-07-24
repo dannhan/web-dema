@@ -5,7 +5,6 @@ export const articles = sqliteTable("articles", {
   id: text("id").primaryKey(), // ULID or UUID string
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
-  summary: text("summary"),
   contentJson: text("content_json").notNull(), // Tiptap JSON as string
   coverImageUrl: text("cover_image_url"),
   status: text("status").notNull().default("draft"), // 'draft', 'published', 'archived'

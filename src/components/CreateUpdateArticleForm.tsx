@@ -8,7 +8,6 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -30,7 +29,6 @@ import TiptapEditor from "@/components/TiptapEditor";
 
 const formSchema = z.object({
   title: z.string().min(1, "Title is required"),
-  summary: z.string().optional(),
   contentJson: z.string().min(1, "Content is required"),
   coverImageUrl: z.url("Invalid URL").optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]),
@@ -57,13 +55,13 @@ export default function CreateUpdateArticleForm({
     resolver: zodResolver(formSchema),
     defaultValues: initialData || {
       title: "",
-      summary: "",
       contentJson: "",
       coverImageUrl: "",
       status: "draft",
     },
   });
 
+  // TODO: refactor create/update logic
   const createMutation = useMutation(trpc.articles.create.mutationOptions());
   const updateMutation = useMutation(trpc.articles.update.mutationOptions());
 
@@ -97,19 +95,6 @@ export default function CreateUpdateArticleForm({
               <FormLabel>Title</FormLabel>
               <FormControl>
                 <Input placeholder="Article Title" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="summary"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Summary</FormLabel>
-              <FormControl>
-                <Textarea placeholder="Article Summary (optional)" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
