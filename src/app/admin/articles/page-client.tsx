@@ -16,7 +16,7 @@ import DataTableColumnHeader from "@/components/DataTable/DataTableColumnHeader"
 export default function AdminArticlesPageClient() {
   const trpc = useTRPC();
   const { data: articles, isSuccess } = useQuery(
-    trpc.articlesRouter.getAll.queryOptions(),
+    trpc.articles.getAll.queryOptions(),
   );
 
   const columns: ColumnDef<NonNullable<typeof articles>[number]>[] = [
