@@ -1,5 +1,5 @@
-import CreateUpdateArticleForm from "@/components/CreateUpdateArticleForm";
+import CreateArticleForm from "@/components/Forms/CreateArticleForm";
 
 export default function CreateArticlePage() {
-  return <CreateUpdateArticleForm />;
+  return <CreateArticleForm />;
 }
