@@ -35,7 +35,7 @@ export default function DeleteArticleModal({
       onError: (error) => {
         toast.error(error.message);
       },
-    })
+    }),
   );
 
   return (

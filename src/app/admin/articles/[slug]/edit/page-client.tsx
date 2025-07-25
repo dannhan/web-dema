@@ -10,7 +10,7 @@ export default function EditArticlePageClient() {
   const { slug } = useParams<{ slug: string }>();
   const trpc = useTRPC();
   const { data, isSuccess } = useQuery(
-    trpc.articles.getBySlug.queryOptions({ slug })
+    trpc.articles.getBySlug.queryOptions({ slug }),
   );
 
   if (!isSuccess) return;

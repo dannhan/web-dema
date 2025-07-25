@@ -43,14 +43,14 @@ export default function CreateArticleForm() {
         console.error("Form submission error", err);
         toast.error(err.message || "Failed to create article.");
       },
-    })
+    }),
   );
 
   return (
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(
-          (values: z.infer<typeof articleFormSchema>) => mutate(values)
+          (values: z.infer<typeof articleFormSchema>) => mutate(values),
         )}
         className="space-y-6 p-6"
       >

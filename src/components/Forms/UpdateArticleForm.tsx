@@ -42,7 +42,7 @@ export default function UpdateArticleForm({ initialData }: Props) {
       onSuccess: () => {
         queryClient.invalidateQueries(trpc.articles.getAll.queryOptions());
         queryClient.invalidateQueries(
-          trpc.articles.getBySlug.queryOptions({ slug: initialData.slug })
+          trpc.articles.getBySlug.queryOptions({ slug: initialData.slug }),
         );
 
         router.push("/admin/articles");
@@ -52,7 +52,7 @@ export default function UpdateArticleForm({ initialData }: Props) {
         console.error("Form submission error", err);
         toast.error(err.message || "Failed to update article.");
       },
-    })
+    }),
   );
 
   return (
@@ -60,7 +60,7 @@ export default function UpdateArticleForm({ initialData }: Props) {
       <form
         onSubmit={form.handleSubmit(
           async (values: z.infer<typeof articleFormSchema>) =>
-            mutate({ ...values, id: initialData.id })
+            mutate({ ...values, id: initialData.id }),
         )}
         className="space-y-6 p-6"
       >

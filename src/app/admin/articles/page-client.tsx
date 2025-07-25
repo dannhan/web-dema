@@ -18,7 +18,7 @@ import DeleteArticleModal from "@/components/Modals/DeleteArticleModal";
 export default function AdminArticlesPageClient() {
   const trpc = useTRPC();
   const { data: articles, isSuccess } = useQuery(
-    trpc.articles.getAll.queryOptions()
+    trpc.articles.getAll.queryOptions(),
   );
 
   const columns: ColumnDef<NonNullable<typeof articles>[number]>[] = [
