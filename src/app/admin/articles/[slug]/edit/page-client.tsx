@@ -15,5 +15,11 @@ export default function EditArticlePageClient() {
 
   if (!isSuccess) return;
 
-  return <CreateUpdateArticleForm initialData={data} />;
+  const initialData = {
+    ...data,
+    createdAt: new Date(data.createdAt),
+    updatedAt: new Date(data.updatedAt),
+  };
+
+  return <CreateUpdateArticleForm initialData={initialData} />;
 }
