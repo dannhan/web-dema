@@ -70,7 +70,9 @@ export default function LatestPublications() {
           </Card>
         </div>
         <div className="mt-8 text-center">
-          <Button size="lg">Lihat Semua Publikasi</Button>
+          <Button size="lg" className="h-13 px-8 text-base">
+            Lihat Semua Publikasi
+          </Button>
         </div>
       </MaxWidthWrapper>
     </section>

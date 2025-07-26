@@ -69,7 +69,9 @@ export default function LatestNews() {
           </Card>
         </div>
         <div className="mt-8 text-center">
-          <Button size="lg">Lihat Semua Berita</Button>
+          <Button size="lg" className="h-13 px-8 text-base">
+            Lihat Semua Berita
+          </Button>
         </div>
       </MaxWidthWrapper>
     </section>
