@@ -8,7 +8,7 @@ import ContactForm from "./ContactForm";
 
 export default function Footer() {
   return (
-    <footer className="bg-[oklch(0.2683_0.0279_150.7681)] text-white">
+    <footer className="border-t bg-[oklch(0.2683_0.0279_150.7681)] text-white">
       <MaxWidthWrapper className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 pb-12 md:grid-cols-2">
           <Image

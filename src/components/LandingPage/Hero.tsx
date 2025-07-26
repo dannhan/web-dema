@@ -13,7 +13,7 @@ export default function Hero() {
             <br />
             UIN Walisongo Semarang
           </h1>
-          <p className="leading-relaxed text-gray-600">
+          <p className="leading-relaxed text-muted-foreground">
             Wadah aspirasi mahasiswa dalam berdemokrasi, berinovasi, dan
             berprestasi.
           </p>

@@ -18,14 +18,14 @@ export default function LatestNews() {
               <div className="mb-4 flex h-5 items-center space-x-3 text-sm">
                 <Badge className="py-0.5 text-sm">Rilis Pers</Badge>
                 <Separator orientation="vertical" className="h-full" />
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-muted-foreground/80">
                   Jumat, 20 Juli 2024
                 </span>
               </div>
               <h3 className="mb-4 text-2xl font-bold">
                 DEMA UIN Walisongo Gelar Seminar Kepemimpinan Mahasiswa
               </h3>
-              <p className="leading-relaxed text-gray-600">
+              <p className="leading-relaxed text-muted-foreground">
                 Dewan Eksekutif Mahasiswa UIN Walisongo sukses menyelenggarakan
                 seminar kepemimpinan yang diikuti oleh ratusan mahasiswa. Acara
                 ini bertujuan untuk meningkatkan kapasitas kepemimpinan dan soft
@@ -52,14 +52,14 @@ export default function LatestNews() {
               <div className="mb-4 flex h-5 items-center space-x-3 text-sm">
                 <Badge className="py-0.5 text-sm">Rilis Pers</Badge>
                 <Separator orientation="vertical" className="h-full" />
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-muted-foreground/80">
                   Selasa, 15 Juli 2024
                 </span>
               </div>
               <h3 className="mb-4 text-2xl font-bold">
                 DEMA UIN Walisongo Adakan Bakti Sosial di Desa Binaan
               </h3>
-              <p className="leading-relaxed text-gray-600">
+              <p className="leading-relaxed text-muted-foreground">
                 Sebagai bentuk pengabdian kepada masyarakat, DEMA UIN Walisongo
                 mengadakan bakti sosial di desa binaan. Kegiatan ini meliputi
                 penyuluhan kesehatan, bantuan sembako, dan perbaikan fasilitas

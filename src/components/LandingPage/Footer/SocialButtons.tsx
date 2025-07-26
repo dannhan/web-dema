@@ -64,22 +64,26 @@ export default function SocialButtons() {
     {
       href: "https://www.instagram.com/",
       Icon: InstagramIcon,
-      hoverColor: "hover:bg-[#E1306C] hover:border-[#E1306C]",
+      hoverColor:
+        "hover:bg-[#E1306C] dark:hover:bg-[#E1306C] hover:border-[#E1306C]",
     },
     {
       href: "https://twitter.com/",
       Icon: TwitterIcon,
-      hoverColor: "hover:bg-[#1DA1F2] hover:border-[#1DA1F2]",
+      hoverColor:
+        "hover:bg-[#1DA1F2] dark:hover:bg-[#1DA1F2] hover:border-[#1DA1F2]",
     },
     {
       href: "https://www.youtube.com/",
       Icon: YoutubeIcon,
-      hoverColor: "hover:bg-[#FF0000] hover:border-[#FF0000]",
+      hoverColor:
+        "hover:bg-[#FF0000] dark:hover:bg-[#FF0000] hover:border-[#FF0000]",
     },
     {
       href: "https://www.facebook.com/",
       Icon: FacebookIcon,
-      hoverColor: "hover:bg-[#1877F2] hover:border-[#1877F2]",
+      hoverColor:
+        "hover:bg-[#1877F2] dark:hover:bg-[#1877F2] hover:border-[#1877F2]",
     },
   ];
 
