@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function ModeSwitcher() {
+export default function ModeSwitcher() {
   const { theme, setTheme } = useTheme();
   const [checked, setChecked] = React.useState(theme === "dark");
 
