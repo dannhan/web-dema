@@ -52,7 +52,7 @@ export default function CreateArticleForm() {
         onSubmit={form.handleSubmit(
           (values: z.infer<typeof articleFormSchema>) => mutate(values),
         )}
-        className="space-y-6 p-6"
+        className="space-y-6 py-8"
       >
         <ArticleFormFields />
         <Button type="submit" disabled={isPending}>

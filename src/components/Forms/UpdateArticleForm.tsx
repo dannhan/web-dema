@@ -62,7 +62,7 @@ export default function UpdateArticleForm({ initialData }: Props) {
           async (values: z.infer<typeof articleFormSchema>) =>
             mutate({ ...values, id: initialData.id }),
         )}
-        className="space-y-6 p-6"
+        className="space-y-6 py-8"
       >
         <ArticleFormFields />
         <Button type="submit" disabled={isPending}>

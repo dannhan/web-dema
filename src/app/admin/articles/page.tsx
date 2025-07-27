@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SquarePenIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import AdminArticlesPageClient from "./page-client";
@@ -8,11 +9,13 @@ import AdminArticlesPageClient from "./page-client";
 // - make the ui beauty
 export default function AdminArticlesPage() {
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Articles</h1>
+        <h1 className="text-3xl font-semibold">Dashboard</h1>
         <Button asChild>
-          <Link href="/admin/articles/create">+ New Article</Link>
+          <Link href="/admin/articles/create">
+            <SquarePenIcon /> Write Article
+          </Link>
         </Button>
       </div>
       <AdminArticlesPageClient />

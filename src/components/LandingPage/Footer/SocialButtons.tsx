@@ -112,10 +112,7 @@ function SocialButton({
       asChild
       size="icon"
       variant="outline"
-      className={cn(
-        "border-gray-500 bg-[oklch(0.2683_0.0279_150.7681)] p-5 hover:text-primary-foreground",
-        hoverColor,
-      )}
+      className={cn("p-5 hover:text-primary-foreground", hoverColor)}
     >
       <Link href={href} target="_blank" rel="noopener noreferrer">
         {children}

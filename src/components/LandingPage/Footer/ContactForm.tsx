@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function ContactForm() {
   return (
@@ -8,28 +10,28 @@ export default function ContactForm() {
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm font-medium">Nama</label>
-            <input
+            <Input
               type="text"
-              className="w-full rounded-md border border-gray-600 bg-[#3a3548] px-3 py-2 text-white placeholder-gray-400"
+              className="w-full rounded-md border px-3 py-2"
               placeholder="Silakan masukkan nama Anda"
             />
           </div>
           <div>
             <label className="mb-2 block text-sm font-medium">Email</label>
-            <input
+            <Input
               type="email"
-              className="w-full rounded-md border border-gray-600 bg-[#3a3548] px-3 py-2 text-white placeholder-gray-400"
+              className="w-full rounded-md border px-3 py-2"
               placeholder="Silakan masukkan email Anda"
             />
           </div>
         </div>
         <div>
           <label className="mb-2 block text-sm font-medium">Pesan</label>
-          <textarea
+          <Textarea
             rows={4}
-            className="w-full rounded-md border border-gray-600 bg-[#3a3548] px-3 py-2 text-white placeholder-gray-400"
+            className="w-full rounded-md border px-3 py-2"
             placeholder="Silakan masukkan pesan Anda"
-          ></textarea>
+          />
         </div>
         <Button>Kirim Pesan</Button>
       </form>
