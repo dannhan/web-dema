@@ -64,7 +64,7 @@ export default function AdminArticlesPageClient() {
       accessorKey: "createdAt",
       header: "Created",
       cell: ({ row }) => {
-        const date = row.getValue("createdAt") as string;
+        const date = row.getValue("createdAt") as number;
         return format(new Date(date), "PPP");
       },
     },

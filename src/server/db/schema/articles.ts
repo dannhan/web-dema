@@ -2,19 +2,19 @@ import { InferInsertModel, InferSelectModel, sql } from "drizzle-orm";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
 export const articles = sqliteTable("articles", {
-  id: text("id").primaryKey(), // ULID or UUID string
+  id: text("id").primaryKey(),
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
-  contentJson: text("content_json").notNull(), // Tiptap JSON as string
+  contentJson: text("content_json").notNull(),
   coverImageUrl: text("cover_image_url"),
   status: text("status", { enum: ["draft", "published", "archived"] })
     .notNull()
     .default("draft"),
-  type: text("type").default("article"), // 'article', 'news', 'journal', etc.
-  createdAt: integer("created_at", { mode: "timestamp" })
+  type: text("type").default("article"),
+  createdAt: integer("created_at", { mode: "number" })
     .notNull()
     .default(sql`(cast(strftime('%s', 'now') as int) * 1000)`),
-  updatedAt: integer("updated_at", { mode: "timestamp" })
+  updatedAt: integer("updated_at", { mode: "number" })
     .notNull()
     .default(sql`(cast(strftime('%s', 'now') as int) * 1000)`),
 });
