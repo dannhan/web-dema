@@ -29,40 +29,40 @@ export default function BlogHeader() {
   return (
     <Header
       className={cn(
-        "transition-transform duration-200",
+        "border-0 transition-transform duration-200",
         isScrolled
-          ? "animate-slide-down fixed top-0 z-50 bg-background shadow-sm"
+          ? "animate-slide-down fixed top-0 z-50 border-b bg-background shadow-sm"
           : "absolute top-0 z-10",
       )}
     >
       <nav className="hidden items-center space-x-6 text-lg md:flex md:flex-1">
         <Link
           href="#"
-          className="px-3.5 py-4 font-medium transition-colors hover:text-primary"
+          className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Kajian
         </Link>
         <Link
           href="#"
-          className="px-3.5 py-4 font-medium transition-colors hover:text-primary"
+          className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Berita
         </Link>
         <Link
           href="#"
-          className="px-3.5 py-4 font-medium transition-colors hover:text-primary"
+          className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Tentang Kami
         </Link>
         <Link
           href="#"
-          className="px-3.5 py-4 font-medium transition-colors hover:text-primary"
+          className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Kegiatan
         </Link>
         <Link
           href="#"
-          className="px-3.5 py-4 font-medium transition-colors hover:text-primary"
+          className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Advokasi
         </Link>
