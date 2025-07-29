@@ -12,8 +12,8 @@ export default function LatestNews() {
     <section className="pt-24">
       <MaxWidthWrapper className="flex flex-col items-center">
         <h2 className="mb-12 text-center text-4xl font-bold">Berita Terkini</h2>
-        <div className="space-y-8">
-          <Card className="flex flex-row justify-around overflow-hidden p-0">
+        <div className="space-y-6">
+          <Card className="flex flex-row justify-around overflow-hidden rounded-sm border-none p-0">
             <div className="p-6">
               <div className="mb-4 flex h-5 items-center space-x-3 text-sm">
                 <Badge className="py-0.5 text-sm">Rilis Pers</Badge>
@@ -40,7 +40,7 @@ export default function LatestNews() {
               className="rounded-l-lg"
             />
           </Card>
-          <Card className="flex flex-row justify-around overflow-hidden p-0">
+          <Card className="flex flex-row justify-around overflow-hidden rounded-sm border-none p-0">
             <Image
               width={285}
               height={285}

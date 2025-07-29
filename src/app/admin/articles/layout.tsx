@@ -11,7 +11,9 @@ export default async function Layout(props: Props) {
         <div className="flex-grow" />
         <ModeSwitcher />
       </Header>
-      <MaxWidthWrapper>{props.children}</MaxWidthWrapper>
+      <MaxWidthWrapper className="min-h-screen">
+        {props.children}
+      </MaxWidthWrapper>
     </>
   );
 }

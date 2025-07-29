@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/DataTable";
 import DataTableColumnHeader from "@/components/DataTable/DataTableColumnHeader";
-import DeleteArticleModal from "@/components/Modals/DeleteArticleModal";
+import DeleteArticleForm from "@/components/Forms/DeleteArticleForm";
 
 //  TODO:
 // - Add a Skeleton or Spinner While Loading
@@ -79,7 +79,7 @@ export default function AdminArticlesPageClient() {
             <Button variant="outline" size="sm" asChild>
               <Link href={`articles/${article.slug}/edit`}>Edit</Link>
             </Button>
-            <DeleteArticleModal articleId={article.id} />
+            <DeleteArticleForm articleId={article.id} />
           </div>
         );
       },
