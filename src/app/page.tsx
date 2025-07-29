@@ -1,7 +1,7 @@
 import BlogHeader from "@/components/LandingPage/BlogHeader";
 import Hero from "@/components/LandingPage/Hero";
 import LatestNews from "@/components/LandingPage/LatestNews";
-import LatestPublications from "@/components/LandingPage/LatestPublications";
+import LatestStudies from "@/components/LandingPage/LatestStudies";
 import Footer from "@/components/LandingPage/Footer";
 
 export default function Home() {
@@ -11,7 +11,7 @@ export default function Home() {
       <main>
         <Hero />
         <LatestNews />
-        <LatestPublications />
+        <LatestStudies />
       </main>
       <Footer />
     </>

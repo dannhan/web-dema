@@ -40,7 +40,7 @@ export default function ArticleFormFields() {
           </FormItem>
         )}
       />
-      <FormField
+      {/* <FormField
         control={form.control}
         name="coverImageUrl"
         render={({ field }) => (
@@ -56,7 +56,7 @@ export default function ArticleFormFields() {
             <FormMessage />
           </FormItem>
         )}
-      />
+      /> */}
       <FormField
         control={form.control}
         name="status"

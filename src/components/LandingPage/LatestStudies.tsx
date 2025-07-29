@@ -4,13 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import MaxWidthWrapper from "@/components/Common/MaxWidthWrapper";
 
-export default function LatestPublications() {
+export default function LatestStudies() {
   return (
     <section className="mb-12 pt-24">
       <MaxWidthWrapper className="flex flex-col items-center">
-        <h2 className="mb-12 text-center text-4xl font-bold">
-          Publikasi Terbaru
-        </h2>
+        <h2 className="mb-12 text-center text-4xl font-bold">Kajian Terkini</h2>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Card className="gap-3 overflow-hidden p-0 transition-shadow hover:shadow-lg">
             <Image
@@ -71,7 +69,7 @@ export default function LatestPublications() {
         </div>
         <div className="mt-8 text-center">
           <Button size="lg" className="h-13 px-8 text-base">
-            Lihat Semua Publikasi
+            Lihat Semua Kajian
           </Button>
         </div>
       </MaxWidthWrapper>
