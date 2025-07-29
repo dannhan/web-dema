@@ -48,6 +48,7 @@ export default function ArticleFormFields() {
             <FormLabel>Cover Image URL</FormLabel>
             <FormControl>
               <Input
+                disabled
                 placeholder="https://example.com/image.jpg (optional)"
                 {...field}
               />

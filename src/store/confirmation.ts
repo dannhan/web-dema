@@ -2,12 +2,13 @@ import { create } from "zustand";
 
 interface ConfirmationState {
   open: boolean;
+  pending: boolean;
   title: string | null;
   description: string | null;
   cancelLabel: string | null;
   actionLabel: string | null;
-  onAction: () => void;
-  onCancel: () => void;
+  onAction: (() => Promise<void> | void) | null;
+  onCancel: (() => void) | null;
 }
 
 interface ConfirmationActions {
@@ -16,25 +17,28 @@ interface ConfirmationActions {
     description: string;
     cancelLabel?: string;
     actionLabel?: string;
-    onAction?: () => void;
+    onAction?: () => Promise<void> | void;
     onCancel?: () => void;
   }) => void;
   closeConfirmation: () => void;
+  setPending: (pending: boolean) => void;
 }
 
 export const useConfirmationStore = create<
   ConfirmationState & ConfirmationActions
 >((set) => ({
   open: false,
+  pending: false,
   title: null,
   description: null,
   cancelLabel: null,
   actionLabel: null,
-  onAction: () => {},
-  onCancel: () => {},
+  onAction: null,
+  onCancel: null,
   openConfirmation: (data) =>
     set(() => ({
       open: true,
+      pending: false,
       title: data.title,
       description: data.description,
       cancelLabel: data.cancelLabel,
@@ -46,15 +50,8 @@ export const useConfirmationStore = create<
     set((state) => ({
       ...state,
       open: false,
+      pending: false,
     }));
-    /* set((state) => ({
-        ...state,
-        title: null,
-        description: null,
-        cancelLabel: null,
-        actionLabel: null,
-        onAction: () => {},
-        onCancel: () => {},
-      })); */
   },
+  setPending: (pending) => set({ pending }),
 }));

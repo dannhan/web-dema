@@ -10,13 +10,12 @@ export default function DeleteArticleForm({
 }: {
   articleId: string;
 }) {
-  const { openConfirmation, closeConfirmation } = useConfirmationStore();
+  const { openConfirmation } = useConfirmationStore();
   const queryClient = useQueryClient();
   const trpc = useTRPC();
-  const { mutate } = useMutation(
+  const { mutateAsync } = useMutation(
     trpc.articles.delete.mutationOptions({
       onSuccess: async () => {
-        closeConfirmation();
         queryClient.invalidateQueries(trpc.articles.getAll.queryOptions());
         toast.success("Article deleted successfully!");
       },
@@ -36,8 +35,8 @@ export default function DeleteArticleForm({
           title: "Are you absolutely sure?",
           description:
             "This action cannot be undone. This will permanently delete this article and remove its data from our servers.",
-          onAction: () => {
-            mutate({ id: articleId });
+          onAction: async () => {
+            await mutateAsync({ id: articleId });
           },
         });
       }}
