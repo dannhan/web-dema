@@ -6,10 +6,10 @@ import { z } from "zod/v4";
 
 import { articles } from "@/server/db/schema";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { extractTitleFromHTML } from "@/lib/utils";
 
 const articleBaseInputSchema = z.object({
-  title: z.string().min(1),
-  contentJson: z.string().min(1),
+  contentJson: z.string().min(0),
   coverImageUrl: z.url("Invalid URL").optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   type: z.string().default("article"),
@@ -45,13 +45,17 @@ export const articlesRouter = createTRPCRouter({
   create: publicProcedure
     .input(articleBaseInputSchema)
     .mutation(async ({ input, ctx }) => {
+      const title = extractTitleFromHTML(input.contentJson);
+      z.string().min(1).parse(title);
+
       const id = ulid();
-      const baseSlug = slugify(input.title, { lower: true, strict: true });
+      const baseSlug = slugify(title, { lower: true, strict: true });
       const slug = `${baseSlug}-${id.slice(-12).toLowerCase()}`;
 
       await ctx.db.insert(articles).values({
         id,
         slug,
+        title,
         ...input,
       });
 
@@ -59,13 +63,15 @@ export const articlesRouter = createTRPCRouter({
     }),
 
   update: publicProcedure
-    .input(articleBaseInputSchema.partial().extend({ id: z.string() }))
+    .input(articleBaseInputSchema.extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
+      const title = extractTitleFromHTML(input?.contentJson);
+
       const { id, ...data } = input;
 
       const result = await ctx.db
         .update(articles)
-        .set(data)
+        .set({ ...data, title })
         .where(eq(articles.id, id))
         .returning();
 

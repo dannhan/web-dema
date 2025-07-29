@@ -12,7 +12,7 @@
   --mt-bg-secondary: rgba(251, 251, 251, 0.8);
   --mt-code-background: #082b781f;
   --mt-code-color: #d4d4d4;
-  --mt-secondary: #9d9d9f;
+  --mt-secondary: var(--muted-foreground);
   --mt-pre-background: #ececec;
   --mt-pre-border: #e0e0e0;
   --mt-pre-color: #2f2f31;
@@ -58,7 +58,7 @@
   --mt-bg-secondary: rgba(31, 32, 35, 0.8);
   --mt-code-background: #ffffff13;
   --mt-code-color: #2c2e33;
-  --mt-secondary: #595a5c;
+  --mt-secondary: var(--muted-foreground);
   --mt-pre-background: #080808;
   --mt-pre-border: #23252a;
   --mt-pre-color: #e3e4e6;

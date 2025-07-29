@@ -1,4 +1,16 @@
-.minimal-tiptap-editor .ProseMirror > p.is-editor-empty::before {
+/* Placeholder for the first block, always an h1 */
+.minimal-tiptap-editor .ProseMirror > h1.is-empty::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-left h-0 font-normal text-[var(--mt-secondary)];
+}
+
+/* Placeholder for the second block, any tag */
+.minimal-tiptap-editor .ProseMirror > *:nth-child(2).is-empty::before {
   content: attr(data-placeholder);
   @apply pointer-events-none float-left h-0 text-[var(--mt-secondary)];
+}
+
+/* Disable placeholder for everything else */
+.minimal-tiptap-editor .ProseMirror > *:nth-child(n + 3).is-empty::before {
+  content: "";
 }

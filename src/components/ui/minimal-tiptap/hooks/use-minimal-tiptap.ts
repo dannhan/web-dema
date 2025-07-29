@@ -14,6 +14,8 @@ import {
   UnsetAllMarks,
   ResetMarksOnEnter,
   FileHandler,
+  Title,
+  Document,
 } from "../extensions";
 import { cn } from "@/lib/utils";
 import { fileToBase64, getOutput, randomId } from "../utils";
@@ -50,7 +52,10 @@ const createExtensions = ({
   placeholder: string;
   uploader?: (file: File) => Promise<string>;
 }) => [
+  Title,
+  Document,
   StarterKit.configure({
+    document: false,
     blockquote: { HTMLAttributes: { class: "block-node" } },
     // bold
     bulletList: { HTMLAttributes: { class: "list-node" } },
@@ -180,7 +185,17 @@ const createExtensions = ({
   HorizontalRule,
   ResetMarksOnEnter,
   CodeBlockLowlight,
-  Placeholder.configure({ placeholder: () => placeholder }),
+  Placeholder.configure({
+    showOnlyWhenEditable: false,
+    showOnlyCurrent: false,
+    placeholder: ({ node }) => {
+      if (node.type.name === "title") {
+        return "Title";
+      }
+
+      return placeholder;
+    },
+  }),
 ];
 
 export const useMinimalTiptapEditor = ({

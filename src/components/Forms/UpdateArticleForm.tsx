@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { toast } from "sonner";
 import { z } from "zod/v4";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 
 import { Article } from "@/server/db/schema";
 
@@ -62,12 +65,28 @@ export default function UpdateArticleForm({ initialData }: Props) {
           async (values: z.infer<typeof articleFormSchema>) =>
             mutate({ ...values, id: initialData.id }),
         )}
-        className="space-y-6 py-8"
+        className="space-y-6"
       >
+        <div className="flex justify-between">
+          <Button variant="outline" asChild>
+            <Link href="/admin/articles">
+              <ArrowLeftIcon />
+              Kembali
+            </Link>
+          </Button>
+          <Button
+            type="submit"
+            disabled={
+              isPending ||
+              form.watch("contentJson") === initialData.contentJson ||
+              form.watch("contentJson").trim() === ""
+            }
+          >
+            <SaveIcon />
+            {isPending ? "Menyimpan..." : "Simpan"}
+          </Button>
+        </div>
         <ArticleFormFields />
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Saving..." : "Update Article"}
-        </Button>
       </form>
     </Form>
   );
