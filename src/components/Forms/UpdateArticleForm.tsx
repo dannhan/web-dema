@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-
 import { toast } from "sonner";
 import { z } from "zod/v4";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,24 +8,25 @@ import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { ArrowLeftIcon, SaveIcon } from "lucide-react";
-
-import { Article } from "@/server/db/schema";
+import { ArrowLeftIcon, SaveIcon, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import ArticleFormFields from "./ArticleFormFields";
-
 import { articleFormSchema } from "./schema";
 
-// NOTE:
-// might pass id or useParams for getting the initialData id, or might not even
-// pass the initialData at all by using query directly here
-// TODO: try use drizzle-zod package for generating the form schema
+// A type for the initial data, which now includes revision details
+type InitialData = {
+  id: string;
+  status: "draft" | "published" | "archived";
+  contentHtml: string | null | undefined;
+  hasDraftChanges: boolean;
+};
 
 type Props = {
-  initialData: Omit<Article, "createdAt" | "updatedAt" | "type">;
+  initialData: InitialData;
 };
+
 export default function UpdateArticleForm({ initialData }: Props) {
   const router = useRouter();
   const trpc = useTRPC();
@@ -35,35 +35,43 @@ export default function UpdateArticleForm({ initialData }: Props) {
   const form = useForm<z.infer<typeof articleFormSchema>>({
     resolver: zodResolver(articleFormSchema),
     defaultValues: {
-      ...initialData,
-      coverImageUrl: initialData.coverImageUrl || "",
+      contentHtml: initialData.contentHtml ?? "",
     },
   });
 
-  const { mutate, isPending } = useMutation(
+  const { mutate: update, isPending: isUpdating } = useMutation(
     trpc.articles.update.mutationOptions({
+      onSuccess: () => {
+        queryClient.invalidateQueries(
+          trpc.articles.getById.queryOptions({ id: initialData.id }),
+        );
+        toast.success("Draft saved!");
+      },
+      onError: (err) => toast.error(err.message || "Failed to save draft."),
+    }),
+  );
+
+  const { mutate: publish, isPending: isPublishing } = useMutation(
+    trpc.articles.publish.mutationOptions({
       onSuccess: () => {
         queryClient.invalidateQueries(trpc.articles.getAll.queryOptions());
         queryClient.invalidateQueries(
           trpc.articles.getById.queryOptions({ id: initialData.id }),
         );
-
         router.push("/admin/articles");
-        toast.success("Article updated successfully!");
+        toast.success("Article published successfully!");
       },
-      onError: (err) => {
-        console.error("Form submission error", err);
-        toast.error(err.message || "Failed to update article.");
-      },
+      onError: (err) => toast.error(err.message || "Failed to publish."),
     }),
   );
+
+  const isPending = isUpdating || isPublishing;
 
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(
-          async (values: z.infer<typeof articleFormSchema>) =>
-            mutate({ ...values, id: initialData.id, slug: initialData.slug }),
+        onSubmit={form.handleSubmit((values) =>
+          update({ ...values, id: initialData.id }),
         )}
         className="space-y-6"
       >
@@ -71,20 +79,31 @@ export default function UpdateArticleForm({ initialData }: Props) {
           <Button variant="outline" asChild>
             <Link href="/admin/articles">
               <ArrowLeftIcon />
-              Kembali
+              Back
             </Link>
           </Button>
-          <Button
-            type="submit"
-            disabled={
-              isPending ||
-              form.watch("contentHtml") === initialData.contentHtml ||
-              form.watch("contentHtml").trim() === ""
-            }
-          >
-            <SaveIcon />
-            {isPending ? "Menyimpan..." : "Simpan"}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={
+                isPending ||
+                form.watch("contentHtml").trim() ===
+                  (initialData.contentHtml ?? "")
+              }
+            >
+              <SaveIcon />
+              {isUpdating ? "Saving..." : "Save Draft"}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => publish({ id: initialData.id })}
+              disabled={isPending || !initialData.hasDraftChanges}
+            >
+              <Send />
+              {isPublishing ? "Publishing..." : "Publish Changes"}
+            </Button>
+          </div>
         </div>
         <ArticleFormFields />
       </form>

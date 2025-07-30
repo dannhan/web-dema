@@ -1,20 +1,18 @@
 "use client";
 
 import Link from "next/link";
-
 import { toast } from "sonner";
 import { z } from "zod/v4";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/client";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { ArrowLeftIcon, SaveIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import ArticleFormFields from "./ArticleFormFields";
-
 import { articleFormSchema } from "./schema";
 
 export default function CreateArticleForm() {
@@ -24,24 +22,19 @@ export default function CreateArticleForm() {
 
   const form = useForm<z.infer<typeof articleFormSchema>>({
     resolver: zodResolver(articleFormSchema),
-    defaultValues: {
-      title: "",
-      contentHtml: "",
-      coverImageUrl: "",
-      status: "draft",
-    },
+    defaultValues: { contentHtml: "" },
   });
 
   const { mutate, isPending } = useMutation(
     trpc.articles.create.mutationOptions({
-      onSuccess: async () => {
+      onSuccess: (data) => {
         queryClient.invalidateQueries(trpc.articles.getAll.queryOptions());
-        router.push("/admin/articles");
-        toast.success("Article created successfully!");
+        // Redirect to the new article's edit page
+        router.push(`/admin/articles/${data.id}/edit`);
+        toast.success("Draft created successfully!");
       },
       onError: (err) => {
-        console.error("Form submission error", err);
-        toast.error(err.message || "Failed to create article.");
+        toast.error(err.message || "Failed to create draft.");
       },
     }),
   );
@@ -56,15 +49,15 @@ export default function CreateArticleForm() {
           <Button variant="outline" asChild>
             <Link href="/admin/articles">
               <ArrowLeftIcon />
-              Kembali
+              Back
             </Link>
           </Button>
           <Button
             type="submit"
-            disabled={isPending || form.watch("contentHtml") === ""}
+            disabled={isPending || form.watch("contentHtml").trim() === ""}
           >
             <SaveIcon />
-            {isPending ? "Menyimpan..." : "Simpan"}
+            {isPending ? "Saving..." : "Save Draft"}
           </Button>
         </div>
         <ArticleFormFields />

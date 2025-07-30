@@ -1,7 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
 
 import { useTRPC } from "@/trpc/client";
 import UpdateArticleForm from "@/components/Forms/UpdateArticleForm";
@@ -13,13 +13,19 @@ export default function EditArticlePageClient() {
     trpc.articles.getById.queryOptions({ id }),
   );
 
-  if (!isSuccess) return;
+  if (!isSuccess) {
+    // TODO: Add a proper loading skeleton here
+    return <div>Loading...</div>;
+  }
 
-  const { slug, title, coverImageUrl, contentHtml, status } = data;
+  const { status, contentHtml } = data;
+
+  // Determine if there are unpublished changes
+  const hasDraftChanges = data.liveRevisionId !== data.draftRevisionId;
 
   return (
     <UpdateArticleForm
-      initialData={{ id, slug, title, coverImageUrl, contentHtml, status }}
+      initialData={{ id, status, contentHtml, hasDraftChanges }}
     />
   );
 }

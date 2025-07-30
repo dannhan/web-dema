@@ -1,25 +1,37 @@
-import { InferInsertModel, InferSelectModel, sql } from "drizzle-orm";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { relations } from "drizzle-orm";
+import { ulid } from "ulid";
+import { articleRevisions } from "./article_revisions";
 
-// TODO: making it explicit that if the articles has been published than the
-// title is always exist
 export const articles = sqliteTable("articles", {
-  id: text("id").primaryKey(),
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => ulid()),
   slug: text("slug").unique(),
-  title: text("title").notNull(),
-  contentHtml: text("content_html").notNull(),
   coverImageUrl: text("cover_image_url"),
   status: text("status", { enum: ["draft", "published", "archived"] })
     .notNull()
     .default("draft"),
-  type: text("type").default("article"),
-  createdAt: integer("created_at", { mode: "number" })
+  liveRevisionId: text("live_revision_id"),
+  draftRevisionId: text("draft_revision_id"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(sql`(cast(strftime('%s', 'now') as int) * 1000)`),
-  updatedAt: integer("updated_at", { mode: "number" })
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(sql`(cast(strftime('%s', 'now') as int) * 1000)`),
+    .$defaultFn(() => new Date()),
 });
 
-export type Article = InferSelectModel<typeof articles>;
-export type NewArticle = InferInsertModel<typeof articles>;
+export const articlesRelations = relations(articles, ({ one }) => ({
+  liveRevision: one(articleRevisions, {
+    fields: [articles.liveRevisionId],
+    references: [articleRevisions.id],
+  }),
+  draftRevision: one(articleRevisions, {
+    fields: [articles.draftRevisionId],
+    references: [articleRevisions.id],
+  }),
+}));
+
+export type Article = typeof articles.$inferSelect;
+export type NewArticle = typeof articles.$inferInsert;

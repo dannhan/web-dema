@@ -1,129 +1,182 @@
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
-import { ulid } from "ulid";
 import { z } from "zod/v4";
 
-import { articles } from "@/server/db/schema";
+import { articles, articleRevisions } from "@/server/db/schema";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { extractTitleFromHTML } from "@/lib/utils";
 import { generateSlug } from "@/lib/functions/generateSlug";
 
-const articleBaseInputSchema = z.object({
-  contentHtml: z.string().min(0),
-  coverImageUrl: z.url("Invalid URL").optional().or(z.literal("")),
-  status: z.enum(["draft", "published", "archived"]).default("draft"),
-  type: z.string().default("article"),
+const contentSchema = z.object({
+  contentHtml: z.string(),
 });
 
-// TODO:
-// add auth + role checks validation
 export const articlesRouter = createTRPCRouter({
   getAll: publicProcedure.query(async ({ ctx }) => {
-    return ctx.db.select().from(articles).all();
+    const allArticles = await ctx.db.query.articles.findMany({
+      with: {
+        liveRevision: {
+          columns: {
+            title: true,
+          },
+        },
+      },
+    });
+
+    return allArticles.map((article) => ({
+      ...article,
+      title: article.liveRevision?.title ?? "Untitled", // Provide a fallback title
+    }));
   }),
 
   getById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
-      const result = await ctx.db
-        .select()
-        .from(articles)
-        .where(eq(articles.id, input.id))
-        .limit(1)
-        .then((res) => res[0]);
+      const article = await ctx.db.query.articles.findFirst({
+        where: eq(articles.id, input.id),
+        with: {
+          liveRevision: true,
+          draftRevision: true,
+        },
+      });
 
-      if (!result) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Article not found",
-        });
+      if (!article) {
+        throw new TRPCError({ code: "NOT_FOUND" });
       }
 
-      return result;
-    }),
+      // Return the draft content if it exists, otherwise the live content
+      const revision = article.draftRevision ?? article.liveRevision;
 
-  getBySlug: publicProcedure
-    .input(z.object({ slug: z.string() }))
-    .query(async ({ input, ctx }) => {
-      const result = await ctx.db
-        .select()
-        .from(articles)
-        .where(eq(articles.slug, input.slug))
-        .limit(1)
-        .then((res) => res[0]);
-
-      if (!result) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Article not found",
-        });
-      }
-
-      return result;
+      return {
+        ...article,
+        title: revision?.title,
+        contentHtml: revision?.contentHtml,
+      };
     }),
 
   create: publicProcedure
-    .input(articleBaseInputSchema)
+    .input(contentSchema)
     .mutation(async ({ input, ctx }) => {
       const title = extractTitleFromHTML(input.contentHtml);
 
-      const id = ulid();
-      const slug = generateSlug({ id, title });
-
-      await ctx.db.insert(articles).values({
-        ...input,
-        id,
-        slug,
-        title,
-      });
-
-      return { success: true, slug };
-    }),
-
-  update: publicProcedure
-    .input(
-      articleBaseInputSchema.extend({
-        id: z.string(),
-        slug: z.string().nullable(),
-      }),
-    )
-    .mutation(async ({ input, ctx }) => {
-      const title = extractTitleFromHTML(input?.contentHtml);
-
-      const { id, ...data } = input;
-      const slug = data.slug === null ? generateSlug({ id, title }) : data.slug;
-
-      const result = await ctx.db
-        .update(articles)
-        .set({ ...data, slug, title })
-        .where(eq(articles.id, id))
+      // Perform operations sequentially instead of in a transaction
+      const [article] = await ctx.db
+        .insert(articles)
+        .values({ status: "draft" })
         .returning();
-
-      if (result.length === 0) {
+      if (!article) {
         throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Article not found",
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create article.",
         });
       }
 
+      const [revision] = await ctx.db
+        .insert(articleRevisions)
+        .values({
+          articleId: article.id,
+          title,
+          contentHtml: input.contentHtml,
+        })
+        .returning();
+      if (!revision) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to create initial revision.",
+        });
+      }
+
+      // Point both live and draft revisions to the new content
+      await ctx.db
+        .update(articles)
+        .set({
+          liveRevisionId: revision.id,
+          draftRevisionId: revision.id,
+        })
+        .where(eq(articles.id, article.id));
+
+      return { success: true, id: article.id };
+    }),
+
+  update: publicProcedure
+    .input(contentSchema.extend({ id: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...data } = input;
+      const title = extractTitleFromHTML(data.contentHtml);
+
+      const article = await ctx.db.query.articles.findFirst({
+        where: eq(articles.id, id),
+      });
+      if (!article) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
+
+      // Create a new revision for the draft content
+      const [newRevision] = await ctx.db
+        .insert(articleRevisions)
+        .values({
+          articleId: article.id,
+          title,
+          contentHtml: data.contentHtml,
+        })
+        .returning();
+
+      // Update the article to point to the new draft revision
+      await ctx.db
+        .update(articles)
+        .set({
+          draftRevisionId: newRevision.id,
+        })
+        .where(eq(articles.id, article.id));
+
       return { success: true };
+    }),
+
+  publish: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const article = await ctx.db.query.articles.findFirst({
+        where: eq(articles.id, input.id),
+        with: { draftRevision: true },
+      });
+
+      if (!article || !article.draftRevision) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "No draft to publish.",
+        });
+      }
+
+      const { title } = article.draftRevision;
+      if (!title || title.trim() === "") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "A title is required to publish.",
+        });
+      }
+
+      // Generate slug on first publish, then keep it stable
+      const slug = article.slug ?? generateSlug({ id: article.id, title });
+
+      // Make the draft revision the new live revision
+      await ctx.db
+        .update(articles)
+        .set({
+          status: "published",
+          liveRevisionId: article.draftRevisionId,
+          draftRevisionId: null, // Clear the draft pointer
+          slug,
+        })
+        .where(eq(articles.id, input.id));
+
+      return { success: true, slug };
     }),
 
   delete: publicProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const result = await ctx.db
-        .delete(articles)
-        .where(eq(articles.id, input.id))
-        .returning();
-
-      if (result.length === 0) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Article not found",
-        });
-      }
-
+      // The 'onDelete: cascade' in the schema will handle deleting all associated revisions
+      await ctx.db.delete(articles).where(eq(articles.id, input.id));
       return { success: true };
     }),
 });
