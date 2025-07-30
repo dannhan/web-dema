@@ -26,7 +26,7 @@ export default function CreateArticleForm() {
     resolver: zodResolver(articleFormSchema),
     defaultValues: {
       title: "",
-      contentJson: "",
+      contentHtml: "",
       coverImageUrl: "",
       status: "draft",
     },
@@ -61,7 +61,7 @@ export default function CreateArticleForm() {
           </Button>
           <Button
             type="submit"
-            disabled={isPending || form.watch("contentJson") === ""}
+            disabled={isPending || form.watch("contentHtml") === ""}
           >
             <SaveIcon />
             {isPending ? "Menyimpan..." : "Simpan"}

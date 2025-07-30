@@ -1,0 +1,1 @@
+ALTER TABLE `articles` RENAME COLUMN "content_json" TO "content_html";

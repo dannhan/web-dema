@@ -5,7 +5,7 @@ export const articles = sqliteTable("articles", {
   id: text("id").primaryKey(),
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
-  contentJson: text("content_json").notNull(),
+  contentHtml: text("content_html").notNull(),
   coverImageUrl: text("cover_image_url"),
   status: text("status", { enum: ["draft", "published", "archived"] })
     .notNull()

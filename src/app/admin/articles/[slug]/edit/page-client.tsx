@@ -15,11 +15,11 @@ export default function EditArticlePageClient() {
 
   if (!isSuccess) return;
 
-  const { id, title, coverImageUrl, contentJson, status } = data;
+  const { id, title, coverImageUrl, contentHtml, status } = data;
 
   return (
     <UpdateArticleForm
-      initialData={{ id, slug, title, coverImageUrl, contentJson, status }}
+      initialData={{ id, slug, title, coverImageUrl, contentHtml, status }}
     />
   );
 }

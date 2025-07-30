@@ -9,7 +9,7 @@ import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { extractTitleFromHTML } from "@/lib/utils";
 
 const articleBaseInputSchema = z.object({
-  contentJson: z.string().min(0),
+  contentHtml: z.string().min(0),
   coverImageUrl: z.url("Invalid URL").optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   type: z.string().default("article"),
@@ -45,7 +45,7 @@ export const articlesRouter = createTRPCRouter({
   create: publicProcedure
     .input(articleBaseInputSchema)
     .mutation(async ({ input, ctx }) => {
-      const title = extractTitleFromHTML(input.contentJson);
+      const title = extractTitleFromHTML(input.contentHtml);
       z.string().min(1).parse(title);
 
       const id = ulid();
@@ -65,7 +65,7 @@ export const articlesRouter = createTRPCRouter({
   update: publicProcedure
     .input(articleBaseInputSchema.extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const title = extractTitleFromHTML(input?.contentJson);
+      const title = extractTitleFromHTML(input?.contentHtml);
 
       const { id, ...data } = input;
 

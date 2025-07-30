@@ -78,8 +78,8 @@ export default function UpdateArticleForm({ initialData }: Props) {
             type="submit"
             disabled={
               isPending ||
-              form.watch("contentJson") === initialData.contentJson ||
-              form.watch("contentJson").trim() === ""
+              form.watch("contentHtml") === initialData.contentHtml ||
+              form.watch("contentHtml").trim() === ""
             }
           >
             <SaveIcon />
