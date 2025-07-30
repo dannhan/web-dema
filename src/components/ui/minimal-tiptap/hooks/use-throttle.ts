@@ -1,5 +1,6 @@
 import { useRef, useCallback } from "react";
 
+// eslint-disable-next-line
 export function useThrottle<T extends (...args: any[]) => void>(
   callback: T,
   delay: number,

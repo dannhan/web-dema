@@ -22,7 +22,9 @@ export default function ArticleFormFields() {
       control={form.control}
       name="contentJson"
       render={({ field }) => (
-        <FormItem>
+        // FormItem applies a "grid" layout by default, which causes overflow issues with Tiptap editor.
+        // We override it with "block" here to ensure the editor stretches correctly without breaking layout.
+        <FormItem className="block">
           <FormLabel className="sr-only">Content</FormLabel>
           <FormControl>
             <MinimalTiptapEditor

@@ -205,6 +205,8 @@ export const ImageViewBlock: React.FC<NodeViewProps> = ({
 
         updateAttributes(normalizedData);
       } catch (error) {
+        console.error(error);
+
         setImageState((prev) => ({
           ...prev,
           error: true,
