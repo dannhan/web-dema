@@ -9,5 +9,5 @@ export function cn(...inputs: ClassValue[]) {
 export function extractTitleFromHTML(html: string): string {
   const { document } = parseHTML(html);
   const h1 = document.querySelector("h1");
-  return h1?.textContent?.trim() || "Untitled";
+  return h1?.textContent?.trim() || "";
 }

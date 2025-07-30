@@ -1,9 +1,11 @@
 import { InferInsertModel, InferSelectModel, sql } from "drizzle-orm";
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 
+// TODO: making it explicit that if the articles has been published than the
+// title is always exist
 export const articles = sqliteTable("articles", {
   id: text("id").primaryKey(),
-  slug: text("slug").notNull().unique(),
+  slug: text("slug").unique(),
   title: text("title").notNull(),
   contentHtml: text("content_html").notNull(),
   coverImageUrl: text("cover_image_url"),

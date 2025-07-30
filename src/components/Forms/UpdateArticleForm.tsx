@@ -45,7 +45,7 @@ export default function UpdateArticleForm({ initialData }: Props) {
       onSuccess: () => {
         queryClient.invalidateQueries(trpc.articles.getAll.queryOptions());
         queryClient.invalidateQueries(
-          trpc.articles.getBySlug.queryOptions({ slug: initialData.slug }),
+          trpc.articles.getById.queryOptions({ id: initialData.id }),
         );
 
         router.push("/admin/articles");
@@ -63,7 +63,7 @@ export default function UpdateArticleForm({ initialData }: Props) {
       <form
         onSubmit={form.handleSubmit(
           async (values: z.infer<typeof articleFormSchema>) =>
-            mutate({ ...values, id: initialData.id }),
+            mutate({ ...values, id: initialData.id, slug: initialData.slug }),
         )}
         className="space-y-6"
       >

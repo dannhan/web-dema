@@ -7,15 +7,15 @@ import { useTRPC } from "@/trpc/client";
 import UpdateArticleForm from "@/components/Forms/UpdateArticleForm";
 
 export default function EditArticlePageClient() {
-  const { slug } = useParams<{ slug: string }>();
+  const { id } = useParams<{ id: string }>();
   const trpc = useTRPC();
   const { data, isSuccess } = useQuery(
-    trpc.articles.getBySlug.queryOptions({ slug }),
+    trpc.articles.getById.queryOptions({ id }),
   );
 
   if (!isSuccess) return;
 
-  const { id, title, coverImageUrl, contentHtml, status } = data;
+  const { slug, title, coverImageUrl, contentHtml, status } = data;
 
   return (
     <UpdateArticleForm

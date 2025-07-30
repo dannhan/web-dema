@@ -47,6 +47,14 @@ export default function AdminArticlesPageClient() {
     {
       accessorKey: "title",
       header: "Title",
+      cell: ({ row }) => {
+        const title = row.getValue("title") as string;
+        return title === "" ? (
+          <span className="text-muted-foreground">Untitled</span>
+        ) : (
+          title
+        );
+      },
     },
     {
       accessorKey: "type",
@@ -77,7 +85,7 @@ export default function AdminArticlesPageClient() {
         return (
           <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
-              <Link href={`articles/${article.slug}/edit`}>Edit</Link>
+              <Link href={`articles/${article.id}/edit`}>Edit</Link>
             </Button>
             <DeleteArticleForm articleId={article.id} />
           </div>

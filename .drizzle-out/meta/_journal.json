@@ -15,6 +15,13 @@
       "when": 1753863291911,
       "tag": "0001_confused_lilandra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1753864470406,
+      "tag": "0002_easy_jetstream",
+      "breakpoints": true
     }
   ]
 }
