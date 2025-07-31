@@ -12,6 +12,7 @@ export const articleRevisions = sqliteTable("article_revisions", {
     .references(() => articles.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   contentHtml: text("content_html").notNull(),
+  name: text("name"), // e.g., "Published Changes", "Initial Draft"
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),

@@ -15,42 +15,49 @@ export const articlesRouter = createTRPCRouter({
   getAll: publicProcedure.query(async ({ ctx }) => {
     const allArticles = await ctx.db.query.articles.findMany({
       with: {
-        liveRevision: {
-          columns: {
-            title: true,
-          },
-        },
+        liveRevision: { columns: { title: true } },
       },
     });
-
-    return allArticles.map((article) => ({
-      ...article,
-      title: article.liveRevision?.title ?? "Untitled", // Provide a fallback title
+    return allArticles.map((a) => ({
+      ...a,
+      title: a.liveRevision?.title ?? "",
     }));
   }),
 
   getById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
-      const article = await ctx.db.query.articles.findFirst({
+      let article = await ctx.db.query.articles.findFirst({
         where: eq(articles.id, input.id),
-        with: {
-          liveRevision: true,
-          draftRevision: true,
-        },
+        with: { liveRevision: true, draftRevision: true },
       });
 
-      if (!article) {
+      if (!article || !article.liveRevision) {
         throw new TRPCError({ code: "NOT_FOUND" });
       }
 
-      // Return the draft content if it exists, otherwise the live content
-      const revision = article.draftRevision ?? article.liveRevision;
+      // If there are no draft changes, create a new draft revision (scratchpad)
+      if (!article.draftRevision) {
+        const [newDraftRevision] = await ctx.db
+          .insert(articleRevisions)
+          .values({
+            articleId: article.id,
+            title: article.liveRevision.title,
+            contentHtml: article.liveRevision.contentHtml,
+          })
+          .returning();
+
+        await ctx.db
+          .update(articles)
+          .set({ draftRevisionId: newDraftRevision.id })
+          .where(eq(articles.id, article.id));
+        article = { ...article, draftRevision: newDraftRevision };
+      }
 
       return {
         ...article,
-        title: revision?.title,
-        contentHtml: revision?.contentHtml,
+        title: article.draftRevision?.title,
+        contentHtml: article.draftRevision?.contentHtml,
       };
     }),
 
@@ -58,76 +65,57 @@ export const articlesRouter = createTRPCRouter({
     .input(contentSchema)
     .mutation(async ({ input, ctx }) => {
       const title = extractTitleFromHTML(input.contentHtml);
-
-      // Perform operations sequentially instead of in a transaction
       const [article] = await ctx.db
         .insert(articles)
         .values({ status: "draft" })
         .returning();
-      if (!article) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to create article.",
-        });
-      }
-
       const [revision] = await ctx.db
         .insert(articleRevisions)
         .values({
           articleId: article.id,
           title,
           contentHtml: input.contentHtml,
+          name: "Initial Draft", // Named revision
         })
         .returning();
-      if (!revision) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to create initial revision.",
-        });
-      }
 
-      // Point both live and draft revisions to the new content
       await ctx.db
         .update(articles)
-        .set({
-          liveRevisionId: revision.id,
-          draftRevisionId: revision.id,
-        })
+        .set({ liveRevisionId: revision.id, draftRevisionId: revision.id })
         .where(eq(articles.id, article.id));
 
-      return { success: true, id: article.id };
+      // Return the newly created article in the same shape as getById
+      return {
+        ...article,
+        status: "draft" as const,
+        liveRevisionId: revision.id,
+        draftRevisionId: revision.id,
+        title: revision.title,
+        contentHtml: revision.contentHtml,
+      };
     }),
 
   update: publicProcedure
     .input(contentSchema.extend({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const { id, ...data } = input;
-      const title = extractTitleFromHTML(data.contentHtml);
-
       const article = await ctx.db.query.articles.findFirst({
-        where: eq(articles.id, id),
+        where: eq(articles.id, input.id),
       });
-      if (!article) {
-        throw new TRPCError({ code: "NOT_FOUND" });
+      if (!article || !article.draftRevisionId) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "No active draft to update.",
+        });
       }
 
-      // Create a new revision for the draft content
-      const [newRevision] = await ctx.db
-        .insert(articleRevisions)
-        .values({
-          articleId: article.id,
-          title,
-          contentHtml: data.contentHtml,
-        })
-        .returning();
-
-      // Update the article to point to the new draft revision
+      // Update the existing draft revision (scratchpad)
       await ctx.db
-        .update(articles)
+        .update(articleRevisions)
         .set({
-          draftRevisionId: newRevision.id,
+          title: extractTitleFromHTML(input.contentHtml),
+          contentHtml: input.contentHtml,
         })
-        .where(eq(articles.id, article.id));
+        .where(eq(articleRevisions.id, article.draftRevisionId));
 
       return { success: true };
     }),
@@ -147,7 +135,7 @@ export const articlesRouter = createTRPCRouter({
         });
       }
 
-      const { title } = article.draftRevision;
+      const { title, contentHtml } = article.draftRevision;
       if (!title || title.trim() === "") {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -155,16 +143,26 @@ export const articlesRouter = createTRPCRouter({
         });
       }
 
-      // Generate slug on first publish, then keep it stable
+      // Create a new, named revision for the publish event
+      const [publishedRevision] = await ctx.db
+        .insert(articleRevisions)
+        .values({
+          articleId: article.id,
+          title,
+          contentHtml,
+          name: "Published Changes",
+        })
+        .returning();
+
       const slug = article.slug ?? generateSlug({ id: article.id, title });
 
-      // Make the draft revision the new live revision
+      // Point liveRevision to the new named revision and clear the draft
       await ctx.db
         .update(articles)
         .set({
           status: "published",
-          liveRevisionId: article.draftRevisionId,
-          draftRevisionId: null, // Clear the draft pointer
+          liveRevisionId: publishedRevision.id,
+          draftRevisionId: null,
           slug,
         })
         .where(eq(articles.id, input.id));
@@ -172,10 +170,18 @@ export const articlesRouter = createTRPCRouter({
       return { success: true, slug };
     }),
 
+  getRevisions: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input, ctx }) => {
+      return ctx.db.query.articleRevisions.findMany({
+        where: eq(articleRevisions.articleId, input.id),
+        orderBy: (revisions, { desc }) => [desc(revisions.createdAt)],
+      });
+    }),
+
   delete: publicProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      // The 'onDelete: cascade' in the schema will handle deleting all associated revisions
       await ctx.db.delete(articles).where(eq(articles.id, input.id));
       return { success: true };
     }),
