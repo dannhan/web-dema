@@ -63,17 +63,17 @@ function CreateArticleModal({
     <Modal
       showModal={showModal}
       setShowModal={setShowModal}
-      onClose={() => {
-        draftControlsRef.current?.onClose();
+      onClose={async () => {
+        await draftControlsRef.current?.onClose();
       }}
       className="max-w-screen-lg overflow-hidden rounded-xl border-none p-0"
     >
       <Form {...form}>
         <form>
           <CreateArticleModalHeader
-            onClose={() => {
-              draftControlsRef.current?.onClose();
+            onClose={async () => {
               setShowModal(false);
+              await draftControlsRef.current?.onClose();
             }}
           >
             <DraftControls

@@ -1,0 +1,1 @@
+ALTER TABLE `article_revisions` ADD `updated_at` integer NOT NULL;

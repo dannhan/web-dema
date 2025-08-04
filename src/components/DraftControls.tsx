@@ -37,7 +37,7 @@ import { timeAgo } from "@/lib/functions/timeAgo";
 
 export type DraftControlsHandle = {
   onSubmitSuccessful: () => void;
-  onClose: () => void;
+  onClose: () => Promise<void>;
 };
 
 export type Draft = inferProcedureOutput<
@@ -74,7 +74,7 @@ export default function DraftControls({
   const { data: allDrafts } = useQuery(
     trpc.articles.getArticleDrafts.queryOptions(),
   );
-  const { mutate: saveDraft } = useMutation(
+  const { mutate: saveDraft, mutateAsync: saveDraftAsync } = useMutation(
     trpc.articles.saveDraft.mutationOptions({
       onSuccess: () => {
         setIsSavePending(false);
@@ -93,8 +93,12 @@ export default function DraftControls({
   const drafts = useMemo(() => {
     return (allDrafts || [])
       .filter((draft) => draft.id !== sessionId)
-      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-  }, [allDrafts]);
+      .sort(
+        (a, b) =>
+          (b.draftRevision?.updatedAt.getTime() ?? b.updatedAt.getTime()) -
+          (a.draftRevision?.updatedAt.getTime() ?? a.updatedAt.getTime()),
+      );
+  }, [allDrafts, sessionId]);
 
   const saveDraftDebounced = useDebouncedCallback(() => {
     saveDraft({ ...getValues(), id: sessionId });
@@ -117,16 +121,16 @@ export default function DraftControls({
         // TODO: Remove the current draft when it's submitted
         // removeDraft(sessionId);
       },
-      onClose() {
+      async onClose() {
         const newParams = new URLSearchParams(searchParams.toString());
         newParams.delete("edit");
 
         router.replace(`?${newParams.toString()}`);
 
-        // BUG: invalidation should happen after saving
+        // WARN: invalidation should happen after saving
         if (isDirty) {
           const contentHtml = getValues("contentHtml");
-          saveDraft({ contentHtml, id: sessionId ?? undefined });
+          await saveDraftAsync({ contentHtml, id: sessionId ?? undefined });
 
           queryClient.invalidateQueries(
             trpc.articles.getArticleDrafts.queryOptions(),
@@ -186,8 +190,20 @@ export default function DraftControls({
                   key={draft.id}
                   draft={draft}
                   onSelect={() => {
-                    setSessionId(draft.id);
+                    const newSessionId = draft.id;
+
+                    // Update the sessionId state
+                    setSessionId(newSessionId);
                     setOpenPopover(false);
+
+                    // Update the URL's edit parameter
+                    const newParams = new URLSearchParams(
+                      searchParams.toString(),
+                    );
+                    newParams.set("edit", newSessionId);
+                    router.replace(`?${newParams.toString()}`);
+
+                    // Update form content
                     setValue(
                       "contentHtml",
                       draft.draftRevision?.contentHtml || "",
@@ -219,8 +235,11 @@ function DraftOption({
 
   // Memoize time so it doesn't change on rerender
   const time = useMemo(
-    () => timeAgo(draft.updatedAt, { withAgo: !isMobile }),
-    [draft.updatedAt, isMobile],
+    () =>
+      timeAgo(draft.draftRevision?.updatedAt ?? draft.updatedAt, {
+        withAgo: !isMobile,
+      }),
+    [draft.draftRevision?.updatedAt, draft.updatedAt, isMobile],
   );
 
   return (

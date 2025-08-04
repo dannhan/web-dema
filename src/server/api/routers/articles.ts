@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod/v4";
+import { nanoid } from "nanoid";
 
 import { articles, articleRevisions } from "@/server/db/schema";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
@@ -16,7 +17,9 @@ export const articlesRouter = createTRPCRouter({
     const draftArticles = await ctx.db.query.articles.findMany({
       where: eq(articles.status, "draft"),
       with: {
-        draftRevision: { columns: { title: true, contentHtml: true } },
+        draftRevision: {
+          columns: { title: true, contentHtml: true, updatedAt: true },
+        },
       },
       orderBy: [desc(articles.updatedAt)],
     });
@@ -59,65 +62,65 @@ export const articlesRouter = createTRPCRouter({
 
       const article = await ctx.db.query.articles.findFirst({
         where: eq(articles.id, input.id),
-        with: { liveRevision: true },
       });
 
       // If article exists, update it
       if (article) {
-        let draftRevisionId = article.draftRevisionId;
-        if (!draftRevisionId) {
-          const [newDraftRevision] = await ctx.db
-            .insert(articleRevisions)
-            .values({
-              articleId: article.id,
-              title: article.liveRevision?.title ?? title,
-              subtitle: article.liveRevision?.subtitle,
-              contentHtml:
-                article.liveRevision?.contentHtml ?? input.contentHtml,
-              name: "Draft",
-            })
-            .returning();
-          draftRevisionId = newDraftRevision.id;
+        const draftRevisionId = article.draftRevisionId;
+
+        if (draftRevisionId) {
+          // If draft revision already exists, just update it.
           await ctx.db
-            .update(articles)
-            .set({ draftRevisionId })
-            .where(eq(articles.id, article.id));
+            .update(articleRevisions)
+            .set({
+              title,
+              subtitle: input.subtitle,
+              contentHtml: input.contentHtml,
+              updatedAt: new Date(),
+            })
+            .where(eq(articleRevisions.id, draftRevisionId));
+        } else {
+          // If there's no draft revision, create one with the new content and link it.
+          const newDraftRevisionId = nanoid();
+          await ctx.db.batch([
+            ctx.db.insert(articleRevisions).values({
+              id: newDraftRevisionId,
+              articleId: article.id,
+              title: title,
+              subtitle: input.subtitle,
+              contentHtml: input.contentHtml,
+              name: "Draft",
+            }),
+            ctx.db
+              .update(articles)
+              .set({ draftRevisionId: newDraftRevisionId })
+              .where(eq(articles.id, article.id)),
+          ]);
         }
-
-        await ctx.db
-          .update(articleRevisions)
-          .set({
-            title,
-            subtitle: input.subtitle,
-            contentHtml: input.contentHtml,
-          })
-          .where(eq(articleRevisions.id, draftRevisionId));
-
         return { success: true, id: article.id };
       }
 
       // If article does not exist, create it
-      const [newArticle] = await ctx.db
-        .insert(articles)
-        .values({ id: input.id, status: "draft" })
-        .returning();
-      const [revision] = await ctx.db
-        .insert(articleRevisions)
-        .values({
-          articleId: newArticle.id,
+      const newArticleId = input.id;
+      const newRevisionId = nanoid();
+
+      await ctx.db.batch([
+        ctx.db.insert(articles).values({
+          id: newArticleId,
+          status: "draft",
+          draftRevisionId: newRevisionId,
+        }),
+        ctx.db.insert(articleRevisions).values({
+          id: newRevisionId,
+          articleId: newArticleId,
           title,
           subtitle: input.subtitle,
           contentHtml: input.contentHtml,
           name: "Initial Draft",
-        })
-        .returning();
+        }),
+      ]);
 
-      await ctx.db
-        .update(articles)
-        .set({ draftRevisionId: revision.id })
-        .where(eq(articles.id, newArticle.id));
-
-      return { success: true, id: newArticle.id };
+      return { success: true, id: newArticleId };
     }),
 
   delete: publicProcedure
