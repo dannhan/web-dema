@@ -7,8 +7,8 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function ModeSwitcher() {
-  const { theme, setTheme } = useTheme();
-  const [checked, setChecked] = React.useState(theme === "dark");
+  const { resolvedTheme, setTheme } = useTheme();
+  const [checked, setChecked] = React.useState(resolvedTheme === "dark");
 
   return (
     <div className="flex items-center">
@@ -20,7 +20,7 @@ export default function ModeSwitcher() {
           checked={checked}
           onChange={() => {
             setChecked(!checked);
-            setTheme(theme === "dark" ? "light" : "dark");
+            setTheme(resolvedTheme === "dark" ? "light" : "dark");
           }}
         />
         <div

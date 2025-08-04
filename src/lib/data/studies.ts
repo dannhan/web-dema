@@ -7,7 +7,7 @@ export const studiesData: StudyArticle[] = [
   {
     id: "3",
     slug: "dynamical-evolution-of-earth-mini-moon-2020-cd3",
-    coverImageUrl: "https://placehold.co/302x160?text=Berita+Terkini",
+    coverImageUrl: "https://placehold.co/302x160?text=Kajian+Terkini",
     status: "published",
     liveRevisionId: "3",
     draftRevisionId: "3",
@@ -22,7 +22,7 @@ export const studiesData: StudyArticle[] = [
   {
     id: "4",
     slug: "morphology-of-ngc-6886-using-ifu-data",
-    coverImageUrl: "https://placehold.co/302x160?text=Berita+Terkini",
+    coverImageUrl: "https://placehold.co/302x160?text=Kajian+Terkini",
     status: "published",
     liveRevisionId: "4",
     draftRevisionId: "4",
@@ -37,7 +37,7 @@ export const studiesData: StudyArticle[] = [
   {
     id: "5",
     slug: "photometric-study-of-zz-mic-variable-star",
-    coverImageUrl: "https://placehold.co/302x160?text=Berita+Terkini",
+    coverImageUrl: "https://placehold.co/302x160?text=Kajian+Terkini",
     status: "published",
     liveRevisionId: "5",
     draftRevisionId: "5",
@@ -51,7 +51,7 @@ export const studiesData: StudyArticle[] = [
   {
     id: "6",
     slug: "exploring-exoplanet-atmospheres",
-    coverImageUrl: "https://placehold.co/302x160?text=Berita+Terkini",
+    coverImageUrl: "https://placehold.co/302x160?text=Kajian+Terkini",
     status: "published",
     liveRevisionId: "6",
     draftRevisionId: "6",
@@ -67,7 +67,7 @@ export const studiesData: StudyArticle[] = [
   {
     id: "7",
     slug: "impact-of-solar-flares-on-earth-magnetosphere",
-    coverImageUrl: "https://placehold.co/302x160?text=Berita+Terkini",
+    coverImageUrl: "https://placehold.co/302x160?text=Kajian+Terkini",
     status: "published",
     liveRevisionId: "7",
     draftRevisionId: "7",
