@@ -14,10 +14,10 @@ export default function DeleteArticleDraftForm({
   const queryClient = useQueryClient();
   const trpc = useTRPC();
   const { mutateAsync } = useMutation(
-    trpc.articles.delete.mutationOptions({
+    trpc.articles.drafts.delete.mutationOptions({
       onSuccess: async () => {
         queryClient.invalidateQueries(
-          trpc.articles.getArticleDrafts.queryOptions(),
+          trpc.articles.drafts.getAll.queryOptions(),
         );
         toast.success("Article deleted successfully!");
       },

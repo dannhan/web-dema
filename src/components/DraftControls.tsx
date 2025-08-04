@@ -41,7 +41,7 @@ export type DraftControlsHandle = {
 };
 
 export type Draft = inferProcedureOutput<
-  AppRouter["articles"]["getArticleDrafts"]
+  AppRouter["articles"]["drafts"]["getAll"]
 >[number];
 
 export default function DraftControls({
@@ -72,10 +72,10 @@ export default function DraftControls({
   const queryClient = useQueryClient();
   const trpc = useTRPC();
   const { data: allDrafts } = useQuery(
-    trpc.articles.getArticleDrafts.queryOptions(),
+    trpc.articles.drafts.getAll.queryOptions(),
   );
   const { mutate: saveDraft, mutateAsync: saveDraftAsync } = useMutation(
-    trpc.articles.saveDraft.mutationOptions({
+    trpc.articles.drafts.save.mutationOptions({
       onSuccess: () => {
         setIsSavePending(false);
         setHasSaved(true);
@@ -133,7 +133,7 @@ export default function DraftControls({
           await saveDraftAsync({ contentHtml, id: sessionId ?? undefined });
 
           queryClient.invalidateQueries(
-            trpc.articles.getArticleDrafts.queryOptions(),
+            trpc.articles.drafts.getAll.queryOptions(),
           );
         }
       },

@@ -22,7 +22,7 @@ export default function PageClient() {
   const queryClient = useQueryClient();
   const trpc = useTRPC();
   const { data: drafts, isSuccess: isDraftsSuccess } = useQuery(
-    trpc.articles.getArticleDrafts.queryOptions(),
+    trpc.articles.drafts.getAll.queryOptions(),
   );
 
   const { CreateArticleModal, setShowModal } = useCreateArticleModal();
@@ -89,7 +89,7 @@ export default function PageClient() {
       cell: ({ row }) => {
         const article = row.original;
         queryClient.setQueryData(
-          trpc.articles.getArticleDraftById.queryKey({ id: article.id }),
+          trpc.articles.drafts.getById.queryKey({ id: article.id }),
           article,
         );
 

@@ -32,7 +32,7 @@ function CreateArticleModal({
 
   const trpc = useTRPC();
   const { data } = useQuery({
-    ...trpc.articles.getArticleDraftById.queryOptions({ id: articleId || "" }),
+    ...trpc.articles.drafts.getById.queryOptions({ id: articleId || "" }),
     enabled: articleId !== null,
   });
 
