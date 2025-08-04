@@ -24,7 +24,7 @@ export default function ContactInformation() {
           <span>Alamat</span>
         </p>
         <p>
-          Jl. Prof. Dr. Hamka Km 02, Tambakaji, Ngaliyan, Kota Semarang 50185{" "}
+          Jl. Prof. Dr. Hamka Km 02, Tambakaji, Ngaliyan, Kota Semarang 50185
           <br />
           Jawa Tengah, Indonesia.
         </p>
