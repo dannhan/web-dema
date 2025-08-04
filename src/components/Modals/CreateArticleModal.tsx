@@ -28,16 +28,16 @@ function CreateArticleModal({
 }) {
   const draftControlsRef = React.useRef<DraftControlsHandle>(null);
   const searchParams = useSearchParams();
-  const articleId = searchParams.get("edit");
+  const revisionId = searchParams.get("edit");
 
   const trpc = useTRPC();
-  const { data } = useQuery({
-    ...trpc.articles.drafts.getById.queryOptions({ id: articleId || "" }),
-    enabled: articleId !== null,
+  const { data: draft } = useQuery({
+    ...trpc.articles.drafts.getById.queryOptions({ id: revisionId ?? "" }),
+    enabled: revisionId !== null,
   });
 
   const form = useForm<{ contentHtml: string }>({
-    defaultValues: { contentHtml: data?.draftRevision?.contentHtml },
+    defaultValues: { contentHtml: draft?.draftRevision?.contentHtml ?? "" },
   });
 
   const editor = useMinimalTiptapEditor({

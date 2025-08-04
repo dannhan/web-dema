@@ -87,23 +87,25 @@ export default function PageClient() {
       header: "Actions",
       meta: { cellClassName: "w-10 py-0 text-center" },
       cell: ({ row }) => {
-        const article = row.original;
+        const drafts = row.original;
+        const draftRevisionId = drafts.draftRevisionId!;
+
         queryClient.setQueryData(
-          trpc.articles.drafts.getById.queryKey({ id: article.id }),
-          article,
+          trpc.articles.drafts.getById.queryKey({ id: draftRevisionId }),
+          drafts,
         );
 
         return (
           <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
               <Link
-                href={`?edit=${article.id}`}
+                href={`?edit=${draftRevisionId}`}
                 onNavigate={() => setShowModal(true)}
               >
                 Edit
               </Link>
             </Button>
-            <DeleteArticleForm articleId={article.id} />
+            <DeleteArticleForm articleId={drafts.id} />
           </div>
         );
       },

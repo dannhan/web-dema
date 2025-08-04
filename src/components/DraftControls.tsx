@@ -55,7 +55,7 @@ export default function DraftControls({
 
   // WARN: might cause a bug with how we handle id here
   const searchParams = useSearchParams();
-  const articleId = searchParams.get("edit");
+  const revisionId = searchParams.get("edit");
 
   const {
     watch,
@@ -64,7 +64,7 @@ export default function DraftControls({
     formState: { isDirty },
   } = useFormContext<{ contentHtml: string }>();
 
-  const [sessionId, setSessionId] = useState(() => articleId || nanoid());
+  const [sessionId, setSessionId] = useState(() => revisionId || nanoid());
   const [isSavePending, setIsSavePending] = useState(false);
   const [hasSaved, setHasSaved] = useState(false);
   const [openPopover, setOpenPopover] = useState(false);
@@ -92,7 +92,7 @@ export default function DraftControls({
 
   const drafts = useMemo(() => {
     return (allDrafts || [])
-      .filter((draft) => draft.id !== sessionId)
+      .filter((draft) => draft.draftRevisionId !== sessionId)
       .sort(
         (a, b) =>
           (b.draftRevision?.updatedAt.getTime() ?? b.updatedAt.getTime()) -
@@ -190,7 +190,7 @@ export default function DraftControls({
                   key={draft.id}
                   draft={draft}
                   onSelect={() => {
-                    const newSessionId = draft.id;
+                    const newSessionId = draft.draftRevisionId!;
 
                     // Update the sessionId state
                     setSessionId(newSessionId);
