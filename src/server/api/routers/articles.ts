@@ -1,182 +1,123 @@
 import { TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 
 import { articles, articleRevisions } from "@/server/db/schema";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { extractTitleFromHTML } from "@/lib/utils";
-import { generateSlug } from "@/lib/functions/generateSlug";
 
 const contentSchema = z.object({
   contentHtml: z.string(),
+  subtitle: z.string().optional(),
 });
 
 export const articlesRouter = createTRPCRouter({
-  getAll: publicProcedure.query(async ({ ctx }) => {
-    const allArticles = await ctx.db.query.articles.findMany({
+  getArticleDrafts: publicProcedure.query(async ({ ctx }) => {
+    const draftArticles = await ctx.db.query.articles.findMany({
+      where: eq(articles.status, "draft"),
       with: {
-        liveRevision: { columns: { title: true } },
+        draftRevision: { columns: { title: true, contentHtml: true } },
       },
+      orderBy: [desc(articles.updatedAt)],
     });
-    return allArticles.map((a) => ({
+    return draftArticles.map((a) => ({
       ...a,
-      title: a.liveRevision?.title ?? "",
+      title: a.draftRevision?.title ?? "Untitled",
     }));
   }),
 
-  getById: publicProcedure
+  getArticleDraftById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
-      let article = await ctx.db.query.articles.findFirst({
-        where: eq(articles.id, input.id),
-        with: { liveRevision: true, draftRevision: true },
+      const result = await ctx.db.query.articles.findFirst({
+        where: (articles, { and, eq }) =>
+          and(eq(articles.id, input.id), eq(articles.status, "draft")),
+        with: {
+          draftRevision: { columns: { title: true, contentHtml: true } },
+        },
+        orderBy: [desc(articles.updatedAt)],
       });
 
-      if (!article || !article.liveRevision) {
-        throw new TRPCError({ code: "NOT_FOUND" });
+      if (!result) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: `Project with ID ${input.id} not found.`,
+        });
       }
 
-      // If there are no draft changes, create a new draft revision (scratchpad)
-      if (!article.draftRevision) {
-        const [newDraftRevision] = await ctx.db
-          .insert(articleRevisions)
-          .values({
-            articleId: article.id,
-            title: article.liveRevision.title,
-            contentHtml: article.liveRevision.contentHtml,
-          })
-          .returning();
-
-        await ctx.db
-          .update(articles)
-          .set({ draftRevisionId: newDraftRevision.id })
-          .where(eq(articles.id, article.id));
-        article = { ...article, draftRevision: newDraftRevision };
-      }
-
-      return {
-        ...article,
-        title: article.draftRevision?.title,
-        contentHtml: article.draftRevision?.contentHtml,
-      };
+      return { ...result, title: result.draftRevision?.title ?? "Untitled" };
     }),
 
-  create: publicProcedure
-    .input(contentSchema)
+  saveDraft: publicProcedure
+    .input(
+      contentSchema.extend({
+        id: z.string(),
+      }),
+    )
     .mutation(async ({ input, ctx }) => {
       const title = extractTitleFromHTML(input.contentHtml);
-      const [article] = await ctx.db
+
+      const article = await ctx.db.query.articles.findFirst({
+        where: eq(articles.id, input.id),
+        with: { liveRevision: true },
+      });
+
+      // If article exists, update it
+      if (article) {
+        let draftRevisionId = article.draftRevisionId;
+        if (!draftRevisionId) {
+          const [newDraftRevision] = await ctx.db
+            .insert(articleRevisions)
+            .values({
+              articleId: article.id,
+              title: article.liveRevision?.title ?? title,
+              subtitle: article.liveRevision?.subtitle,
+              contentHtml:
+                article.liveRevision?.contentHtml ?? input.contentHtml,
+              name: "Draft",
+            })
+            .returning();
+          draftRevisionId = newDraftRevision.id;
+          await ctx.db
+            .update(articles)
+            .set({ draftRevisionId })
+            .where(eq(articles.id, article.id));
+        }
+
+        await ctx.db
+          .update(articleRevisions)
+          .set({
+            title,
+            subtitle: input.subtitle,
+            contentHtml: input.contentHtml,
+          })
+          .where(eq(articleRevisions.id, draftRevisionId));
+
+        return { success: true, id: article.id };
+      }
+
+      // If article does not exist, create it
+      const [newArticle] = await ctx.db
         .insert(articles)
-        .values({ status: "draft" })
+        .values({ id: input.id, status: "draft" })
         .returning();
       const [revision] = await ctx.db
         .insert(articleRevisions)
         .values({
-          articleId: article.id,
+          articleId: newArticle.id,
           title,
+          subtitle: input.subtitle,
           contentHtml: input.contentHtml,
-          name: "Initial Draft", // Named revision
+          name: "Initial Draft",
         })
         .returning();
 
       await ctx.db
         .update(articles)
-        .set({ liveRevisionId: revision.id, draftRevisionId: revision.id })
-        .where(eq(articles.id, article.id));
+        .set({ draftRevisionId: revision.id })
+        .where(eq(articles.id, newArticle.id));
 
-      // Return the newly created article in the same shape as getById
-      return {
-        ...article,
-        status: "draft" as const,
-        liveRevisionId: revision.id,
-        draftRevisionId: revision.id,
-        title: revision.title,
-        contentHtml: revision.contentHtml,
-      };
-    }),
-
-  update: publicProcedure
-    .input(contentSchema.extend({ id: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      const article = await ctx.db.query.articles.findFirst({
-        where: eq(articles.id, input.id),
-      });
-      if (!article || !article.draftRevisionId) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "No active draft to update.",
-        });
-      }
-
-      // Update the existing draft revision (scratchpad)
-      await ctx.db
-        .update(articleRevisions)
-        .set({
-          title: extractTitleFromHTML(input.contentHtml),
-          contentHtml: input.contentHtml,
-        })
-        .where(eq(articleRevisions.id, article.draftRevisionId));
-
-      return { success: true };
-    }),
-
-  publish: publicProcedure
-    .input(z.object({ id: z.string() }))
-    .mutation(async ({ input, ctx }) => {
-      const article = await ctx.db.query.articles.findFirst({
-        where: eq(articles.id, input.id),
-        with: { draftRevision: true },
-      });
-
-      if (!article || !article.draftRevision) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "No draft to publish.",
-        });
-      }
-
-      const { title, contentHtml } = article.draftRevision;
-      if (!title || title.trim() === "") {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "A title is required to publish.",
-        });
-      }
-
-      // Create a new, named revision for the publish event
-      const [publishedRevision] = await ctx.db
-        .insert(articleRevisions)
-        .values({
-          articleId: article.id,
-          title,
-          contentHtml,
-          name: "Published Changes",
-        })
-        .returning();
-
-      const slug = article.slug ?? generateSlug({ id: article.id, title });
-
-      // Point liveRevision to the new named revision and clear the draft
-      await ctx.db
-        .update(articles)
-        .set({
-          status: "published",
-          liveRevisionId: publishedRevision.id,
-          draftRevisionId: null,
-          slug,
-        })
-        .where(eq(articles.id, input.id));
-
-      return { success: true, slug };
-    }),
-
-  getRevisions: publicProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input, ctx }) => {
-      return ctx.db.query.articleRevisions.findMany({
-        where: eq(articleRevisions.articleId, input.id),
-        orderBy: (revisions, { desc }) => [desc(revisions.createdAt)],
-      });
+      return { success: true, id: newArticle.id };
     }),
 
   delete: publicProcedure

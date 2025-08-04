@@ -1,27 +1,33 @@
 "use client";
 
-import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import type { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { useTRPC } from "@/trpc/client";
+import { useCreateArticleModal } from "@/components/Modals/CreateArticleModal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/DataTable";
 import DataTableColumnHeader from "@/components/DataTable/DataTableColumnHeader";
-import DeleteArticleForm from "@/components/Forms/DeleteArticleForm";
+import DeleteArticleForm from "@/components/Forms/DeleteArticleDraftForm";
+import LayoutLoader from "@/components/Common/LayoutLoader";
 
 //  TODO:
 // - Add a Skeleton or Spinner While Loading
 // - Suggest Adding Pagination, Search, Filter Next
-export default function AdminArticlesPageClient() {
+export default function PageClient() {
+  const queryClient = useQueryClient();
   const trpc = useTRPC();
-  const { data: articles, isSuccess } = useQuery(
-    trpc.articles.getAll.queryOptions(),
+  const { data: drafts, isSuccess: isDraftsSuccess } = useQuery(
+    trpc.articles.getArticleDrafts.queryOptions(),
   );
 
-  const columns: ColumnDef<NonNullable<typeof articles>[number]>[] = [
+  const { CreateArticleModal, setShowModal } = useCreateArticleModal();
+
+  const columns: ColumnDef<NonNullable<typeof drafts>[number]>[] = [
     {
       id: "no",
       accessorKey: "position",
@@ -82,10 +88,20 @@ export default function AdminArticlesPageClient() {
       meta: { cellClassName: "w-10 py-0 text-center" },
       cell: ({ row }) => {
         const article = row.original;
+        queryClient.setQueryData(
+          trpc.articles.getArticleDraftById.queryKey({ id: article.id }),
+          article,
+        );
+
         return (
           <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
-              <Link href={`articles/${article.id}/edit`}>Edit</Link>
+              <Link
+                href={`?edit=${article.id}`}
+                onNavigate={() => setShowModal(true)}
+              >
+                Edit
+              </Link>
             </Button>
             <DeleteArticleForm articleId={article.id} />
           </div>
@@ -94,7 +110,12 @@ export default function AdminArticlesPageClient() {
     },
   ];
 
-  if (!isSuccess) return;
-
-  return <DataTable data={articles} columns={columns} />;
+  return isDraftsSuccess ? (
+    <>
+      <CreateArticleModal />
+      <DataTable data={drafts} columns={columns} />
+    </>
+  ) : (
+    <LayoutLoader className="h-80" />
+  );
 }

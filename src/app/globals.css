@@ -200,3 +200,27 @@ body {
 .animate-slide-down {
   animation: slide-down 0.2s ease-out;
 }
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out forwards;
+}
+
+@keyframes spinner {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.animate-spinner {
+  animation: spinner 1.2s linear infinite;
+}

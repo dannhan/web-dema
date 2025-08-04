@@ -1,12 +1,12 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
-import { ulid } from "ulid";
+import { nanoid } from "nanoid";
 import { articleRevisions } from "./article_revisions";
 
 export const articles = sqliteTable("articles", {
   id: text("id")
     .primaryKey()
-    .$defaultFn(() => ulid()),
+    .$defaultFn(() => nanoid()),
   slug: text("slug").unique(),
   coverImageUrl: text("cover_image_url"),
   status: text("status", { enum: ["draft", "published", "archived"] })

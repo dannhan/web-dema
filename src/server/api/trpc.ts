@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import superjson from "superjson";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { initTRPC } from "@trpc/server";
 import { drizzle } from "drizzle-orm/d1";
@@ -33,7 +34,10 @@ export const createTRPCContext = cache(async () => {
  * errors on the backend.
  */
 const t = initTRPC.context<typeof createTRPCContext>().create({
+  transformer: superjson,
   errorFormatter({ shape, error }) {
+    console.error(error);
+
     return {
       ...shape,
       data: {

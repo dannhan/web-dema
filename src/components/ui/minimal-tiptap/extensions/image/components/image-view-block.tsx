@@ -265,6 +265,7 @@ export const ImageViewBlock: React.FC<NodeViewProps> = ({
                   setImageState((prev) => ({ ...prev, isZoomed: false }))
                 }
               >
+                {/* eslint-disable-next-line */}
                 <img
                   className={cn(
                     "h-auto rounded object-contain transition-shadow",

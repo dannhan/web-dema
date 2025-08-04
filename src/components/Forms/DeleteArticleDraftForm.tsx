@@ -5,7 +5,7 @@ import { useTRPC } from "@/trpc/client";
 import { useConfirmationStore } from "@/store/confirmation";
 import { Button } from "@/components/ui/button";
 
-export default function DeleteArticleForm({
+export default function DeleteArticleDraftForm({
   articleId,
 }: {
   articleId: string;
@@ -16,7 +16,9 @@ export default function DeleteArticleForm({
   const { mutateAsync } = useMutation(
     trpc.articles.delete.mutationOptions({
       onSuccess: async () => {
-        queryClient.invalidateQueries(trpc.articles.getAll.queryOptions());
+        queryClient.invalidateQueries(
+          trpc.articles.getArticleDrafts.queryOptions(),
+        );
         toast.success("Article deleted successfully!");
       },
       onError: (error) => {

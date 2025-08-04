@@ -1,16 +1,17 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
-import { ulid } from "ulid";
+import { nanoid } from "nanoid";
 import { articles } from "./articles";
 
 export const articleRevisions = sqliteTable("article_revisions", {
   id: text("id")
     .primaryKey()
-    .$defaultFn(() => ulid()),
+    .$defaultFn(() => nanoid()),
   articleId: text("article_id")
     .notNull()
     .references(() => articles.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  subtitle: text("subtitle"),
   contentHtml: text("content_html").notNull(),
   name: text("name"), // e.g., "Published Changes", "Initial Draft"
   createdAt: integer("created_at", { mode: "timestamp_ms" })
