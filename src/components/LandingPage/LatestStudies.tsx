@@ -3,6 +3,9 @@
 import * as React from "react";
 import Image from "next/image";
 
+import { format } from "date-fns";
+import { id } from "date-fns/locale";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -16,7 +19,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import MaxWidthWrapper from "@/components/Common/MaxWidthWrapper";
 
-import { cardsData } from "@/lib/data/studies";
+import { studiesData } from "@/lib/data/studies";
 
 export default function LatestStudies() {
   const [api, setApi] = React.useState<CarouselApi>();
@@ -42,14 +45,14 @@ export default function LatestStudies() {
         <h2 className="mb-12 text-center text-4xl font-bold">Kajian Terkini</h2>
         <Carousel className="w-full" opts={{ align: "start" }} setApi={setApi}>
           <CarouselContent>
-            {cardsData.map((card, index) => (
+            {studiesData.map((item, index) => (
               <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
                 <div className="p-1">
                   <Card className="flex h-[430px] flex-col overflow-hidden rounded-lg border-none py-0 pb-4">
                     <div className="relative h-48 w-full flex-shrink-0">
                       <Image
-                        src={card.image || "/placeholder.svg"}
-                        alt={`Plot for ${card.title}`}
+                        src={item.coverImageUrl || "/placeholder.svg"}
+                        alt={item.title ?? ""}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         style={{ objectFit: "cover" }}
@@ -59,10 +62,12 @@ export default function LatestStudies() {
                     <CardContent className="flex flex-grow flex-col justify-between p-6">
                       <div>
                         <span className="mb-2 block text-sm text-gray-400">
-                          {card.date}
+                          {format(item.createdAt, "eeee, dd MMMM yyyy", {
+                            locale: id,
+                          })}
                         </span>
                         <h3 className="line-clamp-3 text-xl leading-tight font-bold">
-                          {card.title}
+                          {item.title}
                         </h3>
                       </div>
                       <Separator />
