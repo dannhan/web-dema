@@ -5,11 +5,11 @@ import Image from "next/image";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import sanitizeHtml from "sanitize-html";
+import { ArrowLeftIcon } from "lucide-react";
 
 import { caller } from "@/trpc/server";
-import MaxWidthWrapper from "@/components/Common/MaxWidthWrapper";
 import { Button } from "@/components/ui/button";
-import { ArrowLeftIcon } from "lucide-react";
+import MaxWidthWrapper from "@/components/Common/MaxWidthWrapper";
 
 type BlogPageProps = { params: Promise<{ slug: string }> };
 export default async function BlogPage(props: BlogPageProps) {

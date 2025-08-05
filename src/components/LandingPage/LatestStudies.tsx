@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import Image from "next/image";
 
 import { format } from "date-fns";
@@ -48,7 +49,7 @@ export default function LatestStudies() {
             {studiesData.map((item, index) => (
               <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
                 <div className="p-1">
-                  <Card className="flex h-[430px] flex-col overflow-hidden rounded-lg border-none py-0 pb-4">
+                  <Card className="flex h-[450px] flex-col overflow-hidden rounded-lg border-none py-0 pb-4">
                     <div className="relative h-48 w-full flex-shrink-0">
                       <Image
                         src={item.coverImageUrl || "/placeholder.svg"}
@@ -91,8 +92,8 @@ export default function LatestStudies() {
           </div>
         </Carousel>
         <div className="mt-12 text-center">
-          <Button size="lg" className="h-13 px-8 text-base">
-            Lihat Semua Kajian
+          <Button size="lg" className="h-13 px-8 text-base" asChild>
+            <Link href="/kajian">Lihat Semua Kajian</Link>
           </Button>
         </div>
       </MaxWidthWrapper>

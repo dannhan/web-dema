@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 
 import { format } from "date-fns";
@@ -61,8 +62,8 @@ export default function LatestNews() {
           ))}
         </div>
         <div className="mt-12 text-center">
-          <Button size="lg" className="h-13 px-8 text-base">
-            Lihat Semua Berita
+          <Button size="lg" className="h-13 px-8 text-base" asChild>
+            <Link href="/berita">Lihat Semua Berita</Link>
           </Button>
         </div>
       </MaxWidthWrapper>

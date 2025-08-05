@@ -12,7 +12,7 @@ export default function ModeSwitcher() {
 
   return (
     <div className="flex items-center">
-      <Sun className="mr-2 hidden h-[1.2rem] w-[1.2rem] text-foreground/80 transition-colors sm:inline md:hidden lg:inline dark:text-foreground/40" />
+      <Sun className="mr-2 hidden size-4 text-foreground/80 transition-colors sm:inline md:hidden lg:inline dark:text-foreground/40" />
       <label className="inline-flex cursor-pointer items-center">
         <input
           type="checkbox"
@@ -31,7 +31,7 @@ export default function ModeSwitcher() {
           )}
         ></div>
       </label>
-      <Moon className="ml-2 hidden h-[1.2rem] w-[1.2rem] text-foreground/40 transition-colors sm:inline md:hidden lg:inline dark:text-foreground/80" />
+      <Moon className="ml-2 hidden size-4 text-foreground/40 transition-colors sm:inline md:hidden lg:inline dark:text-foreground/80" />
     </div>
   );
 }

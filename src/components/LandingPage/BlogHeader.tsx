@@ -37,13 +37,13 @@ export default function BlogHeader() {
     >
       <nav className="hidden items-center space-x-6 text-lg md:flex md:flex-1">
         <Link
-          href="#"
+          href="/kajian"
           className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Kajian
         </Link>
         <Link
-          href="#"
+          href="/berita"
           className="p-3.5 font-medium transition-colors hover:text-primary"
         >
           Berita
