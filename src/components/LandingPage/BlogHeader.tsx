@@ -13,7 +13,7 @@ export default function BlogHeader() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 600) {
+      if (window.scrollY > 300) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);

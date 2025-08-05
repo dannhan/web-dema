@@ -15,7 +15,8 @@
     "drizzle:dev": "drizzle-kit studio",
     "db:migrate:local": "wrangler d1 migrations apply dema-uin-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply dema-uin-db --remote",
-    "db:reset:local": "wrangler d1 execute dema-uin-db --local --command='DROP TABLE IF EXISTS projects;DROP TABLE IF EXISTS migrations'"
+    "db:reset:local": "wrangler d1 execute dema-uin-db --local --command='DROP TABLE IF EXISTS projects;DROP TABLE IF EXISTS migrations'",
+    "db:seed:local": "tsx scripts/seed-local.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
@@ -51,6 +52,7 @@
     "@trpc/client": "^11.4.3",
     "@trpc/server": "^11.4.3",
     "@trpc/tanstack-react-query": "^11.4.3",
+    "@types/react-syntax-highlighter": "^15.5.13",
     "better-sqlite3": "^12.2.0",
     "class-variance-authority": "^0.7.1",
     "client-only": "^0.0.1",
@@ -68,6 +70,8 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.61.1",
     "react-medium-image-zoom": "^5.3.0",
+    "react-syntax-highlighter": "^15.6.1",
+    "sanitize-html": "^2.17.0",
     "server-only": "^0.0.1",
     "slugify": "^1.6.6",
     "sonner": "^2.0.6",
@@ -82,12 +86,14 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@next/bundle-analyzer": "^15.4.5",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.16",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.0.15",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.0",
     "drizzle-kit": "^0.31.4",
     "eslint": "^9",
     "eslint-config-next": "15.3.5",
@@ -95,6 +101,7 @@
     "prettier-plugin-tailwindcss": "^0.6.14",
     "tailwindcss": "^4",
     "tailwindcss-animate": "^1.0.7",
+    "tsx": "^4.20.3",
     "tw-animate-css": "^1.3.5",
     "typescript": "^5",
     "wrangler": "^4.25.0"
