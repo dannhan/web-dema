@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 
 import type { ColumnDef } from "@tanstack/react-table";
@@ -114,7 +115,9 @@ export default function PageClient() {
 
   return isDraftsSuccess ? (
     <>
-      <CreateArticleModal />
+      <Suspense>
+        <CreateArticleModal />
+      </Suspense>
       <DataTable data={drafts} columns={columns} />
     </>
   ) : (

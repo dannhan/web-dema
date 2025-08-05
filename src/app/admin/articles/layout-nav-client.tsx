@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import Link from "next/link";
 
@@ -12,7 +13,9 @@ export default function AdminNav({ children }: React.PropsWithChildren) {
 
   return (
     <div className="space-y-6 py-8">
-      <CreateArticleModal />
+      <Suspense>
+        <CreateArticleModal />
+      </Suspense>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-semibold">Dashboard</h1>
         <CreateArticleButton />
