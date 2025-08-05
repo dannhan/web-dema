@@ -1,13 +1,13 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { parseHTML } from "linkedom";
+import { parse } from "node-html-parser";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 export function extractTitleFromHTML(html: string): string {
-  const { document } = parseHTML(html);
-  const h1 = document.querySelector("h1");
-  return h1?.textContent?.trim() || "";
+  const root = parse(html);
+  const h1 = root.querySelector("h1");
+  return h1?.text.trim() || "";
 }

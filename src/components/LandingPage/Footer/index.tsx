@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="border-t">
       <MaxWidthWrapper className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 pb-12 md:grid-cols-2">
-          <ThemedLogo width={200} height={68} alt="DEMA UIN Walisongo Logo" />
+          <ThemedLogo width={200} height={76} alt="DEMA UIN Walisongo Logo" />
           <SocialButtons />
         </div>
         <div className="grid gap-12 md:grid-cols-2">

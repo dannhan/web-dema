@@ -8,7 +8,7 @@ export default function BackButton() {
     <Button
       variant="ghost"
       size="lg"
-      className="has-[>svg]:px-0 dark:hover:bg-transparent hover:bg-transparent text-muted-foreground hover:text-foreground cursor-pointer"
+      className="cursor-pointer text-muted-foreground hover:bg-transparent hover:text-foreground has-[>svg]:px-0 dark:hover:bg-transparent"
       asChild
     >
       <Link href="/">

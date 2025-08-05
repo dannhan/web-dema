@@ -6,7 +6,7 @@ type Props = {
 
 export default function ListPageLayout({ children }: Props) {
   return (
-    <MaxWidthWrapper className="pb-16 pt-8">
+    <MaxWidthWrapper className="pt-8 pb-16">
       <main>{children}</main>
     </MaxWidthWrapper>
   );

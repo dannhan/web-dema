@@ -11,7 +11,7 @@ export default function Header({ className, children }: Props) {
     <header className={cn("w-full border-b py-2", className)}>
       <MaxWidthWrapper className="flex">
         <Link href="/" className="mr-5 py-2 pr-5">
-          <ThemedLogo height={40} width={104} alt="DEMA UIN Walisongo Logo" />
+          <ThemedLogo height={40} width={104} alt="Logo" />
         </Link>
         {children}
       </MaxWidthWrapper>
