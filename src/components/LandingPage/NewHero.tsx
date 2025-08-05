@@ -28,11 +28,11 @@ export default function Hero() {
           <div className="grid items-center gap-12">
             {/* Left Column - Text Content */}
             <div className="mx-auto text-left lg:mx-0">
-              <h1 className="bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 bg-clip-text pb-6 font-serif text-4xl font-bold tracking-tight text-transparent md:text-4xl lg:text-5xl">
+              <h1 className="font-domine bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 bg-clip-text pb-6 text-4xl font-bold tracking-tight text-transparent md:text-4xl lg:text-5xl">
                 Dewan Eksekutif Mahasiswa <br />
                 UIN Walisongo Semarang
               </h1>
-              <p className="mb-8 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              <p className="mb-8 max-w-3xl text-lg text-muted-foreground md:text-xl">
                 Organisasi mahasiswa yang berkomitmen untuk menjadi wadah
                 aspirasi dan pengembangan potensi mahasiswa dalam berbagai
                 bidang.
