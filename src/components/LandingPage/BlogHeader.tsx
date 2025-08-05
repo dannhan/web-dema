@@ -67,7 +67,7 @@ export default function BlogHeader() {
           Advokasi
         </Link>
       </nav>
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-6 ml-auto">
         <SearchIcon className="size-4 text-primary" />
         <ModeSwitcher />
       </div>
