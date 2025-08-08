@@ -3,7 +3,7 @@ import ThemedLogo from "@/components/Common/ThemedLogo";
 
 import ContactInformation from "./ContactInformation";
 import SocialButtons from "./SocialButtons";
-import ContactForm from "./ContactForm";
+import QuickLink from "./QuickLink";
 
 export default function Footer() {
   return (
@@ -15,7 +15,7 @@ export default function Footer() {
         </div>
         <div className="grid gap-12 md:grid-cols-2">
           <ContactInformation />
-          <ContactForm />
+          <QuickLink />
         </div>
         <div className="pt-8">
           <p className="text-sm text-gray-400">© DEMA UIN Walisongo, 2024</p>

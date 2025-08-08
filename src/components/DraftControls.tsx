@@ -146,7 +146,7 @@ export default function DraftControls({
         <Button
           variant="ghost"
           className={cn(
-            "animate-fade-in group h-7 w-fit text-sm transition-colors",
+            "group h-7 w-fit animate-fade-in text-sm transition-colors",
             isDirty && hasSaved ? "pr-4 pl-3" : "pr-3 pl-4",
           )}
         >

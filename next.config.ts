@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "ext.same-assets.com",
       },
+      {
+        protocol: "https",
+        hostname: "assets.dub.co",
+      },
     ],
   },
 };

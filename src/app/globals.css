@@ -3,6 +3,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@config '../../tailwind.config.ts';
+
 @custom-variant dark (&:is(.dark *));
 
 @plugin '@tailwindcss/typography';
@@ -220,6 +222,7 @@ body {
     opacity: 1;
   }
 }
+
 .animate-fade-in {
   animation: fade-in 0.2s ease-out forwards;
 }
@@ -232,6 +235,68 @@ body {
     opacity: 0;
   }
 }
+
 .animate-spinner {
   animation: spinner 1.2s linear infinite;
 }
+
+/* NOTE: Somehow these do not work */
+
+/* @keyframes enter-from-right { */
+/*   0% { */
+/*     transform: translateX(200px); */
+/*     opacity: 0; */
+/*   } */
+/*   100% { */
+/*     transform: translateX(0); */
+/*     opacity: 1; */
+/*   } */
+/* } */
+/**/
+/* .animate-enter-from-right { */
+/*   animation: enter-from-right 0.15s ease; */
+/* } */
+/**/
+/* @keyframes enter-from-left { */
+/*   0% { */
+/*     transform: translateX(-200px); */
+/*     opacity: 0; */
+/*   } */
+/*   100% { */
+/*     transform: translateX(0); */
+/*     opacity: 1; */
+/*   } */
+/* } */
+/**/
+/* .animate-enter-from-left { */
+/*   animation: enter-from-left 0.15s ease; */
+/* } */
+/**/
+/* @keyframes exit-to-right { */
+/*   0% { */
+/*     transform: translateX(0); */
+/*     opacity: 1; */
+/*   } */
+/*   100% { */
+/*     transform: translateX(200px); */
+/*     opacity: 0; */
+/*   } */
+/* } */
+/* .animate-exit-to-right { */
+/*   animation: exit-to-right 0.15s ease; */
+/* } */
+/**/
+/* @keyframes exit-to-left { */
+/*   0% { */
+/*     transform: translateX(0); */
+/*     opacity: 1; */
+/*   } */
+/*   100% { */
+/*     transform: translateX(-200px); */
+/*     opacity: 0; */
+/*   } */
+/* } */
+/**/
+/* .animate-exit-to-left { */
+/*   animation: exit-to-left 0.15s ease; */
+/* } */

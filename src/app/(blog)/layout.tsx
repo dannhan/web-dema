@@ -1,5 +1,5 @@
-import BlogHeader from "@/components/LandingPage/BlogHeader";
 import Footer from "@/components/LandingPage/Footer";
+import { Nav, NavMobile } from "@/components/Nav";
 
 export default function Layout({
   children,
@@ -8,7 +8,8 @@ export default function Layout({
 }>) {
   return (
     <>
-      <BlogHeader />
+      <NavMobile />
+      <Nav />
       {children}
       <Footer />
     </>

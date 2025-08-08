@@ -11,3 +11,11 @@ export function extractTitleFromHTML(html: string): string {
   const h1 = root.querySelector("h1");
   return h1?.text.trim() || "";
 }
+
+export function capitalize(str?: string | null) {
+  if (!str || typeof str !== "string") return str;
+  return str
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}

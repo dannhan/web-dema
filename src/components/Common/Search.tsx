@@ -1,8 +1,9 @@
 "use client";
 
+import { Suspense } from "react";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
-import { useDebouncedCallback } from "use-debounce";
 
+import { useDebouncedCallback } from "use-debounce";
 import { SearchIcon } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,14 @@ import { Input } from "@/components/ui/input";
 type Props = { placeholder?: string };
 
 export default function Search({ placeholder }: Props) {
+  return (
+    <Suspense>
+      <SearchInner placeholder={placeholder} />
+    </Suspense>
+  );
+}
+
+function SearchInner({ placeholder }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
