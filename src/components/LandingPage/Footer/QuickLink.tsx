@@ -7,7 +7,7 @@ export default function QuickLink() {
         <li>
           <Link
             href="/profil"
-            className="text-gray-400 transition-colors hover:text-primary"
+            className="text-muted-foreground transition-colors hover:text-primary"
           >
             Tentang Kami
           </Link>
@@ -15,7 +15,7 @@ export default function QuickLink() {
         <li>
           <Link
             href="/profil/struktur"
-            className="text-gray-400 transition-colors hover:text-primary"
+            className="text-muted-foreground transition-colors hover:text-primary"
           >
             Struktur Organisasi
           </Link>
@@ -23,7 +23,7 @@ export default function QuickLink() {
         <li>
           <Link
             href="/berita"
-            className="text-gray-400 transition-colors hover:text-primary"
+            className="text-muted-foreground transition-colors hover:text-primary"
           >
             Berita Terbaru
           </Link>
@@ -31,7 +31,7 @@ export default function QuickLink() {
         <li>
           <Link
             href="/kajian"
-            className="text-gray-400 transition-colors hover:text-primary"
+            className="text-muted-foreground transition-colors hover:text-primary"
           >
             Kajian
           </Link>
@@ -39,7 +39,7 @@ export default function QuickLink() {
         <li>
           <Link
             href="/galeri"
-            className="text-gray-400 transition-colors hover:text-primary"
+            className="text-muted-foreground transition-colors hover:text-primary"
           >
             Galeri
           </Link>
@@ -47,7 +47,7 @@ export default function QuickLink() {
         <li>
           <Link
             href="/kontak"
-            className="text-gray-400 transition-colors hover:text-primary"
+            className="text-muted-foreground transition-colors hover:text-primary"
           >
             Kontak
           </Link>

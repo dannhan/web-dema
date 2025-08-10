@@ -18,7 +18,7 @@ import { newsData } from "@/lib/data/news";
 
 export default function LatestNews() {
   return (
-    <section id="berita-terkini" className="relative pt-24">
+    <section id="berita-terkini" className="relative pt-12">
       <div className="absolute -top-0 left-0 h-24 w-full bg-gradient-to-b from-primary/5 to-transparent" />
       <MaxWidthWrapper className="flex flex-col items-center">
         <motion.div
