@@ -114,7 +114,10 @@ const MobileNavItem = ({
   if (childItems) {
     return (
       <li className="py-3">
-        <AnimatedSizeContainer height>
+        <AnimatedSizeContainer
+          height
+          transition={{ type: "tween", duration: 0.2 }}
+        >
           <button
             className="flex w-full justify-between"
             onClick={() => setExpanded(!expanded)}
