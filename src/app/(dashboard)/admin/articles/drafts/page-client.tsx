@@ -8,7 +8,7 @@ import { format } from "date-fns";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useTRPC } from "@/trpc/client";
-import { useCreateArticleModal } from "@/components/Modals/CreateArticleModal";
+import { useArticleBuilder } from "@/components/Modals/ArticleBuilder";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DataTable from "@/components/DataTable";
@@ -26,7 +26,7 @@ export default function PageClient() {
     trpc.articles.drafts.getAll.queryOptions(),
   );
 
-  const { CreateArticleModal, setShowModal } = useCreateArticleModal();
+  const { ArticleBuilder, setShowModal } = useArticleBuilder();
 
   const columns: ColumnDef<NonNullable<typeof drafts>[number]>[] = [
     {
@@ -116,7 +116,7 @@ export default function PageClient() {
   return isDraftsSuccess ? (
     <>
       <Suspense>
-        <CreateArticleModal />
+        <ArticleBuilder />
       </Suspense>
       <DataTable data={drafts} columns={columns} />
     </>

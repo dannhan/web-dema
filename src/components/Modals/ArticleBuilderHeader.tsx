@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 
-export default function CreateArticleModalHeader({
+export default function ArticleBuilderHeader({
   onClose,
   children,
 }: React.PropsWithChildren<{

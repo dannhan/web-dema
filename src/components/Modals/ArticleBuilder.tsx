@@ -17,9 +17,9 @@ import { Toolbar } from "@/components/ui/minimal-tiptap";
 import type { DraftControlsHandle } from "@/components/DraftControls";
 import Modal from "@/components/Common/Modal";
 import DraftControls from "@/components/DraftControls";
-import CreateArticleModalHeader from "@/components/Modals/CreateArticleModalHeader";
+import ArticleBuilderHeader from "@/components/Modals/ArticleBuilderHeader";
 
-function CreateArticleModal({
+function ArticleBuilder({
   showModal,
   setShowModal,
 }: {
@@ -70,7 +70,7 @@ function CreateArticleModal({
     >
       <Form {...form}>
         <form>
-          <CreateArticleModalHeader
+          <ArticleBuilderHeader
             onClose={async () => {
               setShowModal(false);
               await draftControlsRef.current?.onClose();
@@ -80,7 +80,7 @@ function CreateArticleModal({
               ref={draftControlsRef}
               onDraftSelect={(content) => editor.commands.setContent(content)}
             />
-          </CreateArticleModalHeader>
+          </ArticleBuilderHeader>
           <FormField
             control={form.control}
             name="contentHtml"
@@ -119,7 +119,7 @@ function CreateArticleModal({
   );
 }
 
-function CreateArticleButton({
+function ArticleBuilderButton({
   setShowModal,
 }: {
   setShowModal: React.Dispatch<React.SetStateAction<boolean>>;
@@ -131,26 +131,24 @@ function CreateArticleButton({
   );
 }
 
-export function useCreateArticleModal() {
+export function useArticleBuilder() {
   const [showModal, setShowModal] = React.useState(false);
 
-  const CreateArticleModalCallback = React.useCallback(() => {
-    return (
-      <CreateArticleModal showModal={showModal} setShowModal={setShowModal} />
-    );
+  const ArticleBuilderCallback = React.useCallback(() => {
+    return <ArticleBuilder showModal={showModal} setShowModal={setShowModal} />;
   }, [showModal]);
 
-  const CreateArticleButtonCallback = React.useCallback(() => {
-    return <CreateArticleButton setShowModal={setShowModal} />;
+  const ArticleBuilderButtonCallback = React.useCallback(() => {
+    return <ArticleBuilderButton setShowModal={setShowModal} />;
   }, []);
 
   return React.useMemo(
     () => ({
       showModal,
       setShowModal,
-      CreateArticleModal: CreateArticleModalCallback,
-      CreateArticleButton: CreateArticleButtonCallback,
+      ArticleBuilder: ArticleBuilderCallback,
+      ArticleBuilderButton: ArticleBuilderButtonCallback,
     }),
-    [showModal, CreateArticleModalCallback, CreateArticleButtonCallback],
+    [showModal, ArticleBuilderCallback, ArticleBuilderButtonCallback],
   );
 }

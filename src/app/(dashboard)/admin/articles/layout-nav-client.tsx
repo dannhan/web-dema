@@ -4,21 +4,21 @@ import { Suspense } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import Link from "next/link";
 
-import { useCreateArticleModal } from "@/components/Modals/CreateArticleModal";
+import { useArticleBuilder } from "@/components/Modals/ArticleBuilder";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function AdminNav({ children }: React.PropsWithChildren) {
-  const { CreateArticleModal, CreateArticleButton } = useCreateArticleModal();
+  const { ArticleBuilder, ArticleBuilderButton } = useArticleBuilder();
   const segment = useSelectedLayoutSegment() as string;
 
   return (
     <div className="space-y-6 py-8">
       <Suspense>
-        <CreateArticleModal />
+        <ArticleBuilder />
       </Suspense>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-semibold">Dashboard</h1>
-        <CreateArticleButton />
+        <ArticleBuilderButton />
       </div>
       <Tabs value={segment}>
         <TabsList>
