@@ -1,5 +1,5 @@
 {
-  "name": "dema-uin",
+  "name": "web-dema",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,9 +13,9 @@
     "drizzle:generate": "drizzle-kit generate",
     "drizzle:migrate": "drizzle-kit migrate",
     "drizzle:dev": "drizzle-kit studio",
-    "db:migrate:local": "wrangler d1 migrations apply dema-uin-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply dema-uin-db --remote",
-    "db:reset:local": "wrangler d1 execute dema-uin-db --local --command='DROP TABLE IF EXISTS projects;DROP TABLE IF EXISTS migrations'"
+    "db:migrate:local": "wrangler d1 migrations apply web-dema-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply web-dema-db --remote",
+    "db:reset:local": "wrangler d1 execute web-dema-db --local --command='DROP TABLE IF EXISTS projects;DROP TABLE IF EXISTS migrations'"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",

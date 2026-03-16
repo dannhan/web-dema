@@ -1,12 +1,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-interface SpinnerProps extends React.ComponentProps<"svg"> {}
-
 const SpinnerComponent = function Spinner({
   className,
   ...props
-}: SpinnerProps) {
+}: React.ComponentProps<"svg">) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
